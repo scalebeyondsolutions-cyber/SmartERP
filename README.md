@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MyOffice
 
-## Getting Started
+MyOffice is a mobile-responsive Next.js workspace using Supabase Auth and PostgreSQL, with Prisma for application data. This first release implements secure sign-in, a role-aware dashboard, the employee directory, daily attendance, and leave requests/reviews. The supplied `AppFlow.txt` describes the broader SmartERP roadmap; the other business modules are not implemented yet.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js App Router, React, and TypeScript
+- Supabase Auth with `@supabase/ssr` for browser/server clients and refreshed sessions
+- Supabase-hosted PostgreSQL with Prisma 7 for application data
+- Supabase service-role access is server-only and used only to provision employee accounts
+- Mobile-responsive web UI (no separate native app)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install Node.js 22 or later.
+2. Create a Supabase project. `.env.local` is prefilled with the project URL and publishable key supplied for this workspace. The publishable key may be exposed in the browser; never put the service-role key in a `NEXT_PUBLIC_` variable.
+3. In the Supabase project, copy the PostgreSQL connection string from **Project Settings → Database → Connection string**. Set it as `DATABASE_URL` in `.env.local`. Add the private `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` of at least 12 characters to the same file. `.env.local` is ignored by Git.
+4. Install and initialize:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```sh
+   npm install
+   npm run db:generate
+   npm run db:migrate
+   npm run db:seed
+   npm run dev
+   ```
 
-## Learn More
+5. Open `http://localhost:3000` and sign in with the seeded administrator credentials.
 
-To learn more about Next.js, take a look at the following resources:
+The seed creates the `ADMIN`, `MANAGER`, and `EMPLOYEE` roles, provisions or updates the administrator in Supabase Auth, and links that account to the application role. The employee form provisions accounts through Supabase Auth. The service-role key bypasses Row Level Security and must remain server-side.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy to Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Push this project to a Git provider and import it in Vercel. Set the project **Root Directory** to `myoffice`.
+2. Add `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` to the required Vercel environments. Keep the service-role key private and use separate credentials for Production and Preview.
+3. Deploy. The build runs `prisma generate` before `next build`.
+4. Apply migrations and seed the first administrator from a trusted shell configured with the target environment variables:
 
-## Deploy on Vercel
+   ```sh
+   npm run db:migrate
+   npm run db:seed
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   Do not expose the database or service-role credentials in client code. Configure database backup/restore and review Supabase Auth email/password policies before production use. Vercel serverless deployments must not rely on local filesystem uploads; profile photo storage is not included in this release.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`src/proxy.ts` refreshes Supabase Auth sessions on matched requests. Protected pages and Server Actions independently validate the user and application role before accessing or mutating Prisma data. Server Actions also use Next.js origin checks.
+
+## Implemented routes
+
+- `/login` — Supabase Auth sign in / sign out
+- `/dashboard` — role-aware summary
+- `/employees` — employee profiles and Supabase Auth accounts (manager/admin)
+- `/attendance` — daily marking (manager/admin) or personal view
+- `/leaves` — apply for leave (all linked users) and review (manager/admin)
+
+Lists use 25-record pagination where applicable. Attendance dates are stored as PostgreSQL dates, future dates are rejected, and new attendance rows default to Present with 09:30–19:30 times.
+
+### Existing local database
+
+The Supabase Auth migration removes the old password-hash column and adds a Supabase Auth user ID link. The seed provisions the administrator. Existing employee accounts must also be created in Supabase Auth and linked before their users can sign in; do not assume old password hashes migrate to Supabase.
