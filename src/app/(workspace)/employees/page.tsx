@@ -151,7 +151,7 @@ export default async function EmployeesPage({
                 required={!editing}
                 type="password"
               />
-              {editing && <span className="field-hint">Leave blank to keep the current password.</span>}
+              {editing && <span className="field-hint">Leave blank to keep the current Supabase password.</span>}
             </label>
           </div>
           <div className="form-actions">

@@ -148,26 +148,30 @@ export async function saveEmployee(formData: FormData) {
       go("/employees", "error", "Passwords must be at least eight characters.");
     }
 
+    const linkedUser = employee.user;
     const supabaseAdmin = createSupabaseAdminClient();
-    if (!employee.user?.authUserId && password.length < 8) {
+    if (!linkedUser?.authUserId && password.length < 8) {
       go("/employees", "error", "Enter a temporary password to provision this employee's login.");
     }
 
-    if (employee.user?.authUserId) {
-      await prisma.$transaction(async (transaction) => {
-        await transaction.employee.update({ where: { id: employeeId }, data });
-        await transaction.user.update({
-          where: { id: employee.user!.id },
-          data: { email, roleId: role.id },
-        });
-      });
-
-      const { error: authUpdateError } = await supabaseAdmin.auth.admin.updateUserById(
-        employee.user.authUserId,
-        { email, ...(password ? { password } : {}) },
-      );
-      if (authUpdateError) {
+    if (linkedUser?.authUserId) {
+      try {
         await prisma.$transaction(async (transaction) => {
+          await transaction.employee.update({ where: { id: employeeId }, data });
+          await transaction.user.update({
+            where: { id: linkedUser.id },
+            data: { email, roleId: role.id },
+          });
+        });
+      } catch (error) {
+        if (isUniqueConstraintError(error)) {
+          go("/employees", "error", "That employee ID or email is already in use.");
+        }
+        throw error;
+      }
+
+      const restoreProfile = () =>
+        prisma.$transaction(async (transaction) => {
           await transaction.employee.update({
             where: { id: employeeId },
             data: {
@@ -186,10 +190,24 @@ export async function saveEmployee(formData: FormData) {
             },
           });
           await transaction.user.update({
-            where: { id: employee.user!.id },
-            data: { email: employee.user!.email, roleId: employee.user!.roleId },
+            where: { id: linkedUser.id },
+            data: { email: linkedUser.email, roleId: linkedUser.roleId },
           });
         });
+
+      let authUpdateError: Error | null;
+      try {
+        const result = await supabaseAdmin.auth.admin.updateUserById(
+          linkedUser.authUserId,
+          { email, email_confirm: true, ...(password ? { password } : {}) },
+        );
+        authUpdateError = result.error;
+      } catch (error) {
+        await restoreProfile();
+        throw error;
+      }
+      if (authUpdateError) {
+        await restoreProfile();
         go("/employees", "error", "Could not update the Supabase login. No profile changes were saved.");
       }
     } else {

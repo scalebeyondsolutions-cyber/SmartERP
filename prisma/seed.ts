@@ -68,15 +68,25 @@ async function main() {
     throw new Error("Supabase Auth did not return the administrator account.");
   }
 
-  await prisma.user.upsert({
-    where: { email },
-    update: { authUserId: authResult.data.user.id, roleId: adminRole.id },
-    create: {
-      email,
-      authUserId: authResult.data.user.id,
-      roleId: adminRole.id,
-    },
+  const linkedAccount = await prisma.user.findUnique({
+    where: { authUserId: authResult.data.user.id },
   });
+  if (linkedAccount) {
+    await prisma.user.update({
+      where: { id: linkedAccount.id },
+      data: { email, roleId: adminRole.id },
+    });
+  } else {
+    await prisma.user.upsert({
+      where: { email },
+      update: { authUserId: authResult.data.user.id, roleId: adminRole.id },
+      create: {
+        email,
+        authUserId: authResult.data.user.id,
+        roleId: adminRole.id,
+      },
+    });
+  }
 
   console.info(
     `Seeded roles ${adminRole.name}, ${managerRole.name}, ${employeeRole.name} and Supabase administrator ${email}.`,
