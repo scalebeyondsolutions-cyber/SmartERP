@@ -32,8 +32,8 @@ The seed creates the `ADMIN`, `MANAGER`, and `EMPLOYEE` roles, provisions or upd
 ## Deploy to Vercel
 
 1. Push this project to a Git provider and import it in Vercel. Set the project **Root Directory** to `myoffice`.
-2. Add `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` to the required Vercel environments. Keep the service-role key private and use separate credentials for Production and Preview.
-3. Deploy. The build runs `prisma generate` before `next build`.
+2. Add `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` to the required Vercel environments. `DATABASE_URL` is required for runtime database access and migrations, even though client generation during the build no longer requires it. Keep the service-role key private and use separate credentials for Production and Preview.
+3. Deploy. The build runs `prisma generate` before `next build` without connecting to PostgreSQL.
 4. Apply migrations and seed the first administrator from a trusted shell configured with the target environment variables:
 
    ```sh

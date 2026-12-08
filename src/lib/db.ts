@@ -5,12 +5,18 @@ const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
 };
 
+function getDatabaseUrl() {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    throw new Error("DATABASE_URL must be configured before accessing application data.");
+  }
+  return databaseUrl;
+}
+
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    adapter: new PrismaPg({
-      connectionString: process.env.DATABASE_URL ?? "",
-    }),
+    adapter: new PrismaPg({ connectionString: getDatabaseUrl() }),
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 
