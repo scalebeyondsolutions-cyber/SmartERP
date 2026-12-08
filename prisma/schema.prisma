@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PROBATION
+  PART_TIME
+  INTERN
+}
+
+enum EmploymentStatus {
+  JOINED
+  RELIEVED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Role {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  users     User[]
+  employees Employee[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  roleId       String
+  role         Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  employeeId   String?   @unique
+  employee     Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Employee {
+  id                String           @id @default(cuid())
+  name              String
+  employeeNumber    String           @unique
+  mobile            String?
+  designation       String?
+  department        String?
+  dateOfBirth       DateTime?        @db.Date
+  address           String?
+  joiningDate       DateTime         @db.Date
+  employmentType    EmploymentType   @default(FULL_TIME)
+  employmentStatus  EmploymentStatus @default(JOINED)
+  email             String           @unique
+  applicationRoleId String
+  applicationRole   Role             @relation(fields: [applicationRoleId], references: [id], onDelete: Restrict)
+  user              User?
+  attendance        Attendance[]
+  leaveRequests     LeaveRequest[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([name])
+  @@index([department])
+}
+
+model Attendance {
+  id         String           @id @default(cuid())
+  employeeId String
+  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date       DateTime         @db.Date
+  status     AttendanceStatus
+  inTime     String?
+  outTime    String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([date])
+}
+
+model LeaveRequest {
+  id          String      @id @default(cuid())
+  employeeId  String
+  employee    Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  startDate   DateTime    @db.Date
+  endDate     DateTime    @db.Date
+  reason      String
+  status      LeaveStatus @default(PENDING)
+  managerNote String?
+  reviewedAt  DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([employeeId, createdAt])
+  @@index([status, startDate])
+}
