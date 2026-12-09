@@ -45,6 +45,19 @@ The seed creates the `ADMIN`, `MANAGER`, and `EMPLOYEE` roles, provisions or upd
 
 `src/proxy.ts` refreshes Supabase Auth sessions on matched requests. Protected pages and Server Actions independently validate the user and application role before accessing or mutating Prisma data. Server Actions also use Next.js origin checks.
 
+### Deploy the schema through Supabase SQL Editor
+
+For a fresh database, open **Supabase → SQL Editor**, paste and run [`supabase/schema.sql`](./supabase/schema.sql), then run `npm run db:seed` from a trusted shell with `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` configured. The SQL enables RLS without client policies because application tables are accessed through the server-side Prisma connection.
+
+If you will use Prisma migrations after installing the schema manually, mark the matching migrations as applied before running `npm run db:migrate`:
+
+```sh
+npx prisma migrate resolve --applied 20261208000000_init
+npx prisma migrate resolve --applied 20261208000001_supabase_auth
+```
+
+Do not run the SQL file against a database where these tables already exist; use `npm run db:migrate` there instead.
+
 ## Implemented routes
 
 - `/login` — Supabase Auth sign in / sign out
