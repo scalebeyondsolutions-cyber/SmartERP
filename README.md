@@ -13,8 +13,8 @@ MyOffice is a mobile-responsive Next.js workspace using Supabase Auth and Postgr
 ## Run locally
 
 1. Install Node.js 22 or later.
-2. Create a Supabase project. `.env.local` is prefilled with the project URL and publishable key supplied for this workspace. The publishable key may be exposed in the browser; never put the service-role key in a `NEXT_PUBLIC_` variable.
-3. In the Supabase project, copy the PostgreSQL connection string from **Project Settings → Database → Connection string**. Set it as `DATABASE_URL` in `.env.local`. Add the private `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` of at least 12 characters to the same file. `.env.local` is ignored by Git.
+2. Create a Supabase project. Copy the project URL and publishable key into `.env`. The publishable key may be exposed in the browser; never put the secret key in a `NEXT_PUBLIC_` variable.
+3. Copy the PostgreSQL connection string from **Project Settings → Database → Connection string** into `.env` as `DATABASE_URL`, using `sslmode=verify-full`. Add the private `SUPABASE_SECRET_KEY`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` of at least 12 characters to the same file. Copy `.env.example` to `.env`; `.env` is ignored by Git.
 4. Install and initialize:
 
    ```sh
@@ -27,12 +27,22 @@ MyOffice is a mobile-responsive Next.js workspace using Supabase Auth and Postgr
 
 5. Open `http://localhost:3000` and sign in with the seeded administrator credentials.
 
-The seed creates the `ADMIN`, `MANAGER`, and `EMPLOYEE` roles, provisions or updates the administrator in Supabase Auth, and links that account to the application role. The employee form provisions accounts through Supabase Auth. The service-role key bypasses Row Level Security and must remain server-side.
+The seed creates the `ADMIN`, `MANAGER`, and `EMPLOYEE` roles, provisions or updates the administrator in Supabase Auth, and links that account to the application role. The employee form provisions accounts through Supabase Auth. The Supabase secret key bypasses Row Level Security and must remain server-side.
+
+### Fix a database TLS certificate error
+
+If `npm run db:seed` fails with `self-signed certificate in certificate chain`, download the database CA certificate from **Supabase → Project Settings → Database → SSL Configuration**. Keep SSL verification enabled and add the certificate path to `DATABASE_URL` as `sslrootcert`, URL-encoding the path. For example, on Windows:
+
+```dotenv
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=verify-full&sslrootcert=C%3A%5CUsers%5Cyou%5CDownloads%5Cprod-ca-2021.crt"
+```
+
+Use the actual host, database, password, and downloaded certificate path. If the copied connection string already has query parameters, add `&sslrootcert=...` rather than a second `?`. Do not work around certificate errors by disabling certificate verification.
 
 ## Deploy to Vercel
 
 1. Import this repository in Vercel and leave **Root Directory** set to the repository root (`.`); `package.json` and `prisma.config.ts` are at the repository root.
-2. Add `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` to the required Vercel environments. `DATABASE_URL` is required for runtime database access and migrations, even though client generation during the build no longer requires it. Keep the service-role key private and use separate credentials for Production and Preview.
+2. Add `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` to the required Vercel environments. `DATABASE_URL` is required for runtime database access and migrations, even though client generation during the build no longer requires it. Keep the secret key private and use separate credentials for Production and Preview.
 3. Deploy. The build runs `prisma generate` before `next build` without connecting to PostgreSQL.
 4. Apply migrations and seed the first administrator from a trusted shell configured with the target environment variables:
 
@@ -47,7 +57,7 @@ The seed creates the `ADMIN`, `MANAGER`, and `EMPLOYEE` roles, provisions or upd
 
 ### Deploy the schema through Supabase SQL Editor
 
-For a fresh database, open **Supabase → SQL Editor**, paste and run [`supabase/schema.sql`](./supabase/schema.sql), then run `npm run db:seed` from a trusted shell with `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` configured. The SQL enables RLS without client policies because application tables are accessed through the server-side Prisma connection.
+For a fresh database, open **Supabase → SQL Editor**, paste and run [`supabase/schema.sql`](./supabase/schema.sql), then run `npm run db:seed` from a trusted shell with `DATABASE_URL`, `SUPABASE_SECRET_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` configured. The SQL enables RLS without client policies because application tables are accessed through the server-side Prisma connection.
 
 If you will use Prisma migrations after installing the schema manually, mark the matching migrations as applied before running `npm run db:migrate`:
 
