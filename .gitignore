@@ -1,1 +1,11 @@
-.env.local
+.next/
+node_modules/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.expo/
+mobile/node_modules/
+.env
+.env.*
+!.env.example

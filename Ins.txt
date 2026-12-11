@@ -1,0 +1,85 @@
+Create a app "SmartERP" using NextJs, Supabase Postgree SQL 
+and hosted in Vercel with a Parrallel Mobile App (React)
+
+
+This is a ERP App for Managing a Company with module 
+HR & Payroll
+Sales & CRM 
+Accounts 
+Inventory 
+Manufature 
+Logistics 
+
+This is a Role Based System and it has a heiracy like 
+Organisation  ->  Company -> Company Activites
+
+In this same app Multiple Organization will be there with multiple companies 
+and all tabel should have organisation and company id 
+
+Create a environment setup and will first host in vercel later we will crete 
+each page with Flow
+
+this app has 2 types of login Superadmin to add organization and company
+
+In this project there is a side bar with toggle button to minise and maximise the sidebar. each option displays with menu menu and sub menu concept. 
+when main menu is clicked sub menu will appear 
+
+at top keep a navbar with logo (20px * 20 px box), institution name, at one corner and at another corner notification icon, settings icon, logout icon
+
+in login keep seprate into two col at one col keep the name SmartERP with descrition and and at next col keep login name, password, Remember Me, Login Button
+
+All pages Should store in pages tabel, and for each users there will be specific roles. 
+
+Master Admin Login :
+	Login ID : masteradmin    password: Pass@1234
+	
+	in this login we will collect the following menu with details
+	Organization  
+		Code
+		Name
+		Description
+		Address Line 1
+		Address Line 2
+		Location
+		Country
+		State
+		District
+		PinCode
+		Mobile No
+		Email Id
+        GST
+        PAN
+		Contact Person
+		Contact No
+		Is Active
+	
+	Company
+		Organization
+		Code
+		Name
+		Address Line 1
+		Address Line 2
+		Location
+		Country
+		State
+		District
+		PinCode
+		Mobile No
+		Email Id
+		Contact Person
+		Contact No
+        GST 
+        PAN
+        MSME
+		License Valid From
+		License Valid To
+		Modules
+		Logo - File Upload
+		Is Active
+
+Once company is added it should create a new login for that company as admin.code and password as admin@123. and it should create a role 
+admistration role. and role menu should apply for that admistration role by default
+By default it should display only the roles menu
+		
+		Modules (Will display all the modules from module tabel)
+      
