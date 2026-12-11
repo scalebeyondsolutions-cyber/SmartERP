@@ -1,0 +1,658 @@
+SmartERP Application Page Flow
+==============================
+
+Source: index.php
+Authentication: Session-based login; all pages require an active session.
+Common hidden fields: csrf_token (CSRF protection), action (posted operation), and page (GET route).
+Pagination: Most lists use 25 records per page.
+
+1. Sign In
+-----------
+Route: index.php
+Purpose: Authenticate a user and start a session.
+
+Field name | Description
+username | Email address or username used to sign in.
+password | User account password.
+csrf_token | Hidden CSRF validation token.
+action | Hidden operation value; login for sign-in.
+
+2. Dashboard
+-------------
+Route: ?page=dashboard
+Purpose: Show a workspace summary, role count, user count, employee count, active projects, open tickets, and invoice/account highlights.
+
+No direct input fields. The page displays:
+- Roles: Total configured roles.
+- Users: Total user accounts.
+- Employees: Total employees.
+- Active projects: Projects that are not completed.
+- Open tickets: Tickets that are not closed or resolved.
+- Accounts: Invoice and expense summary values.
+
+3. Roles
+---------
+Route: ?page=roles
+Purpose: Create roles, rename editable roles, manage role page permissions, and view the page-to-role access map.
+
+Add role fields
+Field name | Description
+name | Unique role name.
+
+Edit role fields
+role_id | Internal role ID.
+name | Updated role name.
+
+Manage role permissions fields
+role_id | Role receiving the permissions.
+page_ids[] | One or more page IDs that the role may access.
+
+List sections: All roles, role name, number of accessible pages, page URL, assigned role names.
+
+4. Users
+---------
+Route: ?page=users
+Purpose: Create and edit login accounts and assign roles.
+
+Create user fields
+Field name | Description
+username | Login username or email-style account name.
+password | Password; minimum eight characters.
+role_id | Role assigned to the account.
+
+Edit user fields
+Field name | Description
+user_id | Internal user ID.
+username | Updated login name.
+password | Optional replacement password; blank keeps the existing password.
+role_id | Updated role.
+
+5. Employee Directory
+---------------------
+Route: ?page=employees
+Purpose: Add, edit, search, and list employees.
+
+Add/Edit employee fields
+Field name | Description
+name | Employee full name.
+emp_id | Unique employee identification number.
+mobile | Mobile or phone number.
+employee_role | Application role assigned to the employee account.
+designation | Job title.
+department | Employee department.
+dob | Date of birth.
+address | Residential or mailing address.
+joining_date | Organization joining date.
+employment_type | Full Time, Probation, Part-time, or Intern.
+employment_status | Joined or Relieved.
+email | Employee login email address.
+password | Temporary or replacement password; minimum eight characters.
+image | JPG, PNG, or WebP employee photo, maximum 5 MB.
+employee_id | Hidden employee ID when editing.
+
+Education fields (edit employee, Education tab)
+Field name | Description
+employee_id | Employee receiving the education record.
+degree | Degree or qualification name.
+completion_year | Year in which the education was completed.
+percentage | Obtained percentage.
+college | College or institution name.
+
+Directory table fields: Employee, Emp ID, Role, Designation, Department, Joining date, Edit action.
+
+6. Attendance
+--------------
+Route: ?page=attendance
+Purpose: Display a selected day's attendance and allow managers to mark it.
+
+View filter fields
+Field name | Description
+date | Attendance date; future dates are not allowed.
+
+Manager save fields
+Field name | Description
+attendance_date | Date for which the records are saved.
+attendance[employee_id][status] | Present or Absent for a specific employee.
+attendance[employee_id][in_time] | Employee in time.
+attendance[employee_id][out_time] | Employee out time.
+
+Default values: Present, 09:30 in time, and 19:30 out time for new records.
+
+7. Employee Report
+------------------
+Route: ?page=employee-report
+Purpose: Show a month-by-month employee attendance matrix and attendance summary.
+
+Filter fields
+Field name | Description
+month | Month and year to include in the report.
+employee_id | Optional employee selection for managers.
+
+Report table fields: Employee, Emp ID, Department, monthly P/A values, present count, absent count.
+
+8. Leave Management
+-------------------
+Route: ?page=leaves
+Purpose: Submit leave requests and let managers approve or reject them.
+
+Apply for leave fields
+Field name | Description
+start_date | First leave date.
+end_date | Last leave date.
+reason | Employee explanation for the leave request.
+
+Manager review fields
+Field name | Description
+id | Leave request ID.
+status | Approved or Rejected.
+manager_note | Optional review comment shown to the employee.
+
+List fields: Employee, dates, reason, status, manager note, review action.
+
+9. Complaints and Requests
+--------------------------
+Route: ?page=requests
+Purpose: Record employee requests or complaints and allow managers to resolve them.
+
+Create fields
+Field name | Description
+request_type | Request or Complaint.
+target_employee_id | Employee named in a complaint; required only for complaints.
+subject | Short request or complaint title.
+message | Detailed description.
+
+Resolve fields
+Field name | Description
+id | Request or complaint ID.
+status | Resolved status.
+manager_note | Resolution or review explanation.
+
+List fields: Subject, type, raised by, message, target employee, status, manager note, resolution action.
+
+10. Holiday Calendar
+--------------------
+Route: ?page=holidays
+Purpose: Maintain and view monthly company holidays. Attendance cannot be marked on holidays.
+
+Filter fields
+month | Month displayed in YYYY-MM format.
+
+Add holiday fields
+Field name | Description
+holiday_date | Date on which the office is closed.
+title | Holiday name.
+
+11. Employee Performance Snapshot
+---------------------------------
+Route: ?page=performance
+Purpose: Show monthly employee attendance and request activity.
+
+Filter fields
+Field name | Description
+employee_id | Employee selected by a manager.
+month | Month used for the snapshot.
+
+Displayed metrics:
+- Days present.
+- Approved leave requests.
+- Requests raised.
+- Complaints about the employee.
+- Complaint details, status, message, raiser, date, and manager note.
+
+12. Admin Settings
+------------------
+Route: ?page=admin-settings
+Purpose: Configure company information, email settings, document logos, and invoice/quotation prefixes.
+
+Company Info fields
+Field name | Description
+company_name | Organization name.
+location | General company location.
+address | Organization postal address.
+pincode | Organization postal code.
+mobile_no | Primary mobile number.
+gst_no | Organization GST number.
+pan_card | Organization PAN number.
+contact_no | Alternate contact number.
+company_email | Public organization email address.
+
+Email Configuration fields
+Field name | Description
+email_id | Email account used for configuration.
+email_password | Saved email password; encrypted at rest.
+remove_email_password | Remove the saved email password.
+
+Logo fields
+Field name | Description
+company_logo | Logo file used on printed documents.
+remove_company_logo | Remove the print logo.
+card_logo | Logo file used in the navigation/card area.
+remove_card_logo | Remove the navigation logo.
+
+Document settings fields
+Field name | Description
+invoice_prefix | Prefix used for generated invoice numbers.
+quotation_prefix | Prefix used for generated quotation numbers.
+
+13. Customer
+-------------
+Route: ?page=clients
+Purpose: Create and maintain customers and customer contacts.
+
+Search fields
+Field name | Description
+client_name | Customer name filter.
+client_location | Location filter.
+client_gst | GST number filter.
+client_pan | PAN number filter.
+client_email | Email filter.
+
+Add/Edit customer fields
+Field name | Description
+client_name | Customer organization name.
+location | Customer location.
+gst_no | Customer GST number.
+pan_no | Customer PAN number.
+contact_no | Customer contact number.
+email | Customer email address.
+address | Full customer address.
+district | Customer district.
+state | Customer state.
+pincode | Customer postal code.
+client_id | Hidden customer ID when editing.
+
+Customer contact fields
+Field name | Description
+contact_name | Contact person's name.
+designation | Contact person's job title.
+mobile_no | Contact mobile number.
+email | Contact email address.
+is_primary | Marks the contact as the primary customer contact.
+
+14. Customer Detail
+-------------------
+Route: ?page=client-form&client_id=<ID>
+Purpose: Edit customer details and manage Contacts, Call Record, and Invoice tabs.
+
+This page includes all Customer add/edit fields plus paginated contact search, contact add/edit/delete actions, call record history, and invoice history with outstanding balance.
+
+15. Follow Up
+-------------
+Route: ?page=follow-ups
+Purpose: Track customer opportunities and project needs.
+
+Create/Edit fields
+Field name | Description
+client_id | Customer associated with the follow-up.
+project_id | Optional project associated with the follow-up.
+follow_up_name | Name or title of the opportunity.
+budget | Estimated budget.
+details | Follow-up description and requirements.
+follow_up_id | Hidden follow-up ID when editing.
+
+Edit route: ?page=follow-up-form&follow_up_id=<ID>
+
+16. Call Record
+---------------
+Route: ?page=call-records
+Purpose: Record customer calls and link them to projects and follow-ups.
+
+Filter fields
+Field name | Description
+client_id | Filter by customer.
+follow_up_id | Filter by follow-up.
+
+Create fields
+Field name | Description
+call_date | Date of the call.
+client_id | Customer called.
+project_id | Optional associated project.
+follow_up_name | Optional follow-up name or title.
+follow_up_id | Optional existing follow-up.
+contact_no | Contact number used for the call.
+details | Call notes and outcome.
+
+17. Projects
+-------------
+Route: ?page=projects
+Purpose: Create and maintain projects, their managers, teams, and associated customers.
+
+Create/Edit fields
+Field name | Description
+project_name | Project name.
+status | Planning, In Progress, Completed, or On Hold.
+project_manager_id | Employee assigned as project manager.
+description | Project description.
+technologies | Comma-separated technology names.
+budget | Project budget.
+start_date | Project start date.
+end_date | Project end date.
+project_id | Hidden project ID when editing.
+
+Project team fields
+Field name | Description
+employee_id | Employee to add or remove from the project.
+
+Project client fields
+Field name | Description
+client_id | Customer to associate with or remove from the project.
+
+Edit route: ?page=project-form&project_id=<ID>
+Project form tabs: Details, Team, Clients.
+
+18. Project Dashboard
+---------------------
+Route: ?page=project-dashboard
+Purpose: Summarize project and task status and calculate project completion percentages.
+
+No direct input fields. Metrics include total projects, active projects, total tasks, pending tasks, completed tasks, overdue tasks, and task completion percentage.
+
+19. Tasks
+---------
+Route: ?page=tasks
+Purpose: Create, assign, edit, view, comment on, and delete project tasks.
+
+Create/Edit fields
+Field name | Description
+project_id | Project receiving or owning the task.
+assigned_employee_id | Project member assigned to perform the task.
+task_title | Short task title.
+priority | Low, Medium, High, or Urgent.
+description | Detailed task description.
+start_date | Task start date.
+due_date | Task due date.
+status | To Do, In Progress, Review, Pending, Completed, or Overdue.
+task_id | Hidden task ID when editing.
+
+Task comment fields
+Field name | Description
+task_id | Task receiving the comment.
+comment | Comment text.
+
+The task view shows comments and employee completion remarks.
+
+20. Assign Task
+---------------
+Route: ?page=assign-task
+Purpose: Reserved menu page for task assignment.
+Status: Page definition exists, but no dedicated content branch is implemented in the current index.php.
+
+21. My Tasks
+------------
+Route: ?page=employee-tasks
+Purpose: Let employees review assigned work and update progress.
+
+Update fields
+Field name | Description
+task_id | Assigned task being updated.
+status | Employee-visible task status.
+completion_remarks | Notes describing progress or completion.
+
+22. Task Reports
+----------------
+Route: ?page=task-reports
+Purpose: Filter and export/view task report results.
+
+Filter fields
+Field name | Description
+report_project_id | Filter by project.
+report_employee_id | Filter by assigned employee.
+report_date_from | Minimum due date.
+report_date_to | Maximum due date.
+report_status | Filter by task status.
+
+23. Work Report
+---------------
+Route: ?page=work-report
+Purpose: Reserved menu page for work reporting.
+Status: Page definition exists, but no dedicated content branch is implemented in the current index.php.
+
+24. Accounts Dashboard
+----------------------
+Route: ?page=accounts-dashboard
+Purpose: Summarize invoice income and expenses for a date range.
+
+Filter fields
+Field name | Description
+accounts_from | Start date of the accounts summary.
+accounts_to | End date of the accounts summary.
+
+Displays invoice total, collected total, invoice pending total, expense total, expense paid total, and expense pending total.
+
+25. Services
+------------
+Route: ?page=services
+Purpose: Maintain billable services and GST rates.
+
+Search fields
+service_code | Service code filter.
+service_hsn | HSN code filter.
+service_name | Service name filter.
+
+Create/Edit fields
+Field name | Description
+code | Internal service code.
+hsn_code | HSN/SAC code.
+service_name | Billable service name.
+gst_percent | Combined GST percentage.
+sgst_percent | SGST percentage.
+cgst_percent | CGST percentage.
+description | Optional service description.
+service_id | Hidden service ID when editing.
+
+26. GST Invoices
+----------------
+Route: ?page=invoices
+Purpose: Create, view, print, email, and track GST invoices and payments.
+
+List filters
+Field name | Description
+invoice_no | Invoice number filter.
+invoice_client | Customer name filter.
+invoice_date_from | Earliest invoice date.
+invoice_date_to | Latest invoice date.
+
+Invoice create/edit fields
+Field name | Description
+client_id | Customer billed by the invoice.
+invoice_date | Invoice date.
+invoice_no | Invoice number.
+service_id[] | One or more selected service IDs.
+quantity[] | Quantity for each service line.
+tax_mode[] | Including GST or Excluding GST.
+entered_amount[] | Unit amount for each service line.
+quotation_id | Hidden ID when editing a quotation only.
+
+Detail route: ?page=invoice-view&invoice_id=<ID>
+Detail actions: Print, record payment, email, and view client balances.
+
+27. Quotations
+--------------
+Route: ?page=quotations
+Purpose: Create, edit, view, print, and email quotations using invoice-style GST calculations.
+
+List filters
+Field name | Description
+quotation_no | Quotation number filter.
+quotation_client | Customer name filter.
+quotation_date_from | Earliest quotation date.
+quotation_date_to | Latest quotation date.
+
+Create/Edit fields
+Field name | Description
+client_id | Customer receiving the quotation.
+quotation_date | Quotation date.
+quotation_no | Quotation number.
+quotation_id | Hidden quotation ID when editing.
+service_id[] | Selected service IDs.
+quantity[] | Service quantities.
+tax_mode[] | Including GST or Excluding GST.
+entered_amount[] | Unit amounts.
+
+Detail route: ?page=quotation-view, quotation_id=<ID>
+
+28. Payments
+------------
+Route: ?page=payments
+Purpose: View, search, sort, and print recorded invoice payments.
+
+Filter and sort fields
+Field name | Description
+payment_invoice_no | Invoice number filter.
+payment_client | Customer name filter.
+payment_date_from | Earliest payment date.
+payment_date_to | Latest payment date.
+payment_sort | Sort field: date, invoice number, customer, amount, mode, or reference number.
+payment_direction | Ascending or descending.
+
+Record payment fields (opened from invoice list)
+Field name | Description
+invoice_id | Invoice receiving payment.
+payment_date | Date on which payment was received.
+payment_amount | Amount received.
+payment_mode | Cash, Bank Transfer, UPI, Cheque, Card, or another configured mode.
+ref_no | Optional payment reference number.
+
+29. Expenses
+------------
+Route: ?page=expenses
+Purpose: Record and edit vendor expenses, GST, payment, and pending amounts.
+
+Create fields
+Field name | Description
+expense_type | Expense category or description.
+expense_date | Expense date.
+vendor_name | Vendor name.
+vendor_no | Vendor contact number.
+gst_no | Vendor GST number.
+bill_no | Vendor bill number.
+amount | Amount before GST.
+gst_amount | GST portion.
+
+Edit fields
+Field name | Description
+expense_id | Expense record ID.
+expense_type | Updated expense category.
+expense_date | Updated expense date.
+vendor_name | Updated vendor name.
+vendor_no | Updated vendor contact.
+gst_no | Updated GST number.
+bill_no | Updated bill number.
+amount | Updated pre-GST amount.
+gst_amount | Updated GST amount.
+paid_amount | Amount paid toward the expense.
+
+Detail route: ?page=expense-view&expense_id=<ID>
+
+30. Asset Dashboard
+-------------------
+Route: ?page=asset-dashboard
+Purpose: Summarize inventory health and support workload.
+
+No direct input fields. Metrics include available, assigned, in maintenance, retired, open tickets, overdue tickets, resolved tickets, and inventory value.
+
+31. Assets
+----------
+Route: ?page=assets
+Purpose: Create, assign, transfer, edit, return, and track company assets.
+
+Filter fields
+Field name | Description
+asset_search | Search by name, tag, serial number, or category.
+asset_status | Filter by asset status.
+
+Create/Edit fields
+Field name | Description
+asset_name | Asset display name.
+asset_tag | Unique asset tag or code.
+serial_number | Manufacturer serial number.
+category | Laptop, Desktop, Printer, Monitor, Network, Mobile, or Other.
+brand | Manufacturer brand.
+model | Product model.
+purchase_date | Date the asset was purchased.
+purchase_cost | Original purchase cost.
+warranty_expiry | Warranty expiry date.
+supplier | Supplier or vendor name.
+location_id | Physical location.
+department | Owning or responsible department.
+assigned_employee_id | Employee assigned to the asset.
+status | Available, Assigned, In Maintenance, Retired, or Lost.
+condition_label | New, Good, Fair, Poor, or Damaged.
+attachment | Optional invoice or support document.
+description | Optional asset description.
+asset_id | Hidden asset ID when editing.
+
+Return action field
+asset_id | Asset returned to inventory.
+
+Detail route: ?page=asset-view&asset_id=<ID>
+
+32. My Assets
+-------------
+Route: ?page=my-assets
+Purpose: Let an employee view assets assigned to their own account.
+
+Filter fields: asset_search, asset_status.
+No creation or assignment fields are available to regular employees.
+
+33. Support Tickets
+-------------------
+Route: ?page=tickets
+Purpose: Submit support requests and manage assignment, status, resolution, replies, and escalation.
+
+Filter fields
+Field name | Description
+ticket_search | Search ticket number, title, or description.
+ticket_status | Filter by status.
+ticket_priority | Filter by priority.
+
+Create ticket fields
+Field name | Description
+requested_by | Requester selected by support staff or administrators.
+title | Ticket title.
+category | Hardware, Software, Network, Email, Access, Printer, or Other.
+subcategory | Optional technical subcategory.
+asset_id | Optional related asset.
+priority | Low, Medium, High, or Critical.
+impact | Individual, Department, or Organization.
+department | Requester's department.
+location_id | Physical support location.
+preferred_contact | Email, Phone, or Chat.
+scheduled_at | Preferred support date and time.
+description | Detailed issue description.
+attachment | Optional PDF or image attachment.
+
+Ticket detail/support update fields
+Field name | Description
+ticket_id | Ticket being updated.
+technician_id | Assigned support technician.
+priority | Updated priority.
+status | Open, Assigned, In Progress, On Hold, Resolved, Closed, or Reopened.
+completed_at | Ticket completion date.
+work_notes | Internal or support work notes.
+resolution_notes | Final resolution explanation.
+resolution_category | Repaired, Replaced, Software Fix, or Other.
+replacement_asset_id | Optional replacement asset.
+resolution_cost | Cost of repair or resolution.
+status_note | Status or escalation note.
+
+Conversation fields
+Field name | Description
+ticket_id | Ticket receiving the reply.
+comment | Public or private response text.
+is_internal | Marks a comment as support-internal when allowed.
+attachment | Optional reply attachment.
+
+Detail route: ?page=ticket-view&ticket_id=<ID>
+
+34. Asset & Ticket Reports
+--------------------------
+Route: ?page=asset-reports
+Purpose: Display asset utilization and technician/support reports.
+
+No dedicated form fields are listed in the current report view.
+
+35. Logout
+----------
+Action: POST action=logout
+Purpose: Clear the session and return to the sign-in page.
