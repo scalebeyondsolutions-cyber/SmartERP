@@ -35,6 +35,16 @@ function getAdminClientOrRedirect(path: string) {
   }
 }
 
+function throwOrganizationWriteError(
+  error: { code?: string; message: string } | null,
+  operation: string,
+) {
+  if (error?.code === "23505") {
+    throw new Error("That organization code is already in use. Enter a unique code.");
+  }
+  throwIfSupabaseError(error, operation);
+}
+
 function imageFile(formData: FormData) {
   const file = formData.get("logo");
   return file instanceof File && file.size > 0 ? file : null;
@@ -81,6 +91,20 @@ export async function saveOrganization(formData: FormData) {
   const db = getAdminClientOrRedirect(basePath);
   const code = text(formData, "code");
   const name = text(formData, "name");
+  if (!code || !name) {
+    redirect(feedbackPath(basePath, "error", "Code and name are required."));
+  }
+
+  const { data: organizationWithCode, error: codeLookupError } = await db
+    .from("organizations")
+    .select("id")
+    .eq("code", code)
+    .maybeSingle();
+  throwIfSupabaseError(codeLookupError, "Organization code validation");
+  if (organizationWithCode && organizationWithCode.id !== id) {
+    redirect(feedbackPath(basePath, "error", "That organization code is already in use. Enter a unique code."));
+  }
+
   const moduleIds = await validateModuleIds(db, ids(formData, "module_ids"));
   const values = {
     code,
@@ -101,19 +125,15 @@ export async function saveOrganization(formData: FormData) {
     msme: text(formData, "msme") || null,
     is_active: formData.get("is_active") === "on",
   };
-  if (!code || !name) {
-    redirect(feedbackPath(id ? `/dashboard/organizations/${id}` : "/dashboard/organizations/new", "error", "Code and name are required."));
-  }
-
   let savedId = id;
   try {
     if (id) {
       const { data: updated, error } = await db.from("organizations").update(values).eq("id", id).select("id").maybeSingle();
-      throwIfSupabaseError(error, "Organization update");
+      throwOrganizationWriteError(error, "Organization update");
       if (!updated) throw new Error("The requested organization was not found.");
     } else {
       const { data, error } = await db.from("organizations").insert(values).select("id").single();
-      throwIfSupabaseError(error, "Organization creation");
+      throwOrganizationWriteError(error, "Organization creation");
       if (!data) throw new Error("Organization creation returned no record.");
       savedId = data.id;
     }
