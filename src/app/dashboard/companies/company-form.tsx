@@ -95,7 +95,7 @@ export function CompanyForm({
             <input value={company.code} disabled />
           </label>
         )}
-        {fields.filter(([name]) => name !== "code").map(([name, label, required]) => (
+        {fields.filter(([name]) => name !== "code" || !company).map(([name, label, required]) => (
           <label className="admin-field" key={name}>
             <span>{label}{required && <b aria-hidden="true"> *</b>}</span>
             <input
