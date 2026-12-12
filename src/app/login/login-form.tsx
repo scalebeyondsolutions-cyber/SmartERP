@@ -10,12 +10,12 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
 
   return (
     <form action={formAction} className="login-form">
-      <label htmlFor="email">Work email</label>
+      <label htmlFor="email">Work email or username</label>
       <input
         id="email"
         name="email"
-        type="email"
-        placeholder="you@company.com"
+        type="text"
+        placeholder="you@company.com or admin.CODE"
         autoComplete="username"
         required
       />

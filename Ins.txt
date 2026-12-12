@@ -1,43 +1,18 @@
-Create a app "SmartERP" using NextJs, Supabase Postgree SQL 
-and hosted in Vercel with a Parrallel Mobile App (React)
+ In this app once superadmin role is logged in it should display only two 
+menus  Organization, Company, Modules
 
+In Modules Page it should list out all modules as Module name, Manage pages button. once  amanage pages button is clicked it should display all pages at tabel and to assign the pagges for that module
 
-This is a ERP App for Managing a Company with module 
-HR & Payroll
-Sales & CRM 
-Accounts 
-Inventory 
-Manufature 
-Logistics 
-
-This is a Role Based System and it has a heiracy like 
-Organisation  ->  Company -> Company Activites
-
-In this same app Multiple Organization will be there with multiple companies 
-and all tabel should have organisation and company id 
-
-Create a environment setup and will first host in vercel later we will crete 
-each page with Flow
-
-this app has 2 types of login Superadmin to add organization and company
-
-In this project there is a side bar with toggle button to minise and maximise the sidebar. each option displays with menu menu and sub menu concept. 
-when main menu is clicked sub menu will appear 
-
-at top keep a navbar with logo (20px * 20 px box), institution name, at one corner and at another corner notification icon, settings icon, logout icon
-
-in login keep seprate into two col at one col keep the name SmartERP with descrition and and at next col keep login name, password, Remember Me, Login Button
-
-All pages Should store in pages tabel, and for each users there will be specific roles. 
-
-Master Admin Login :
-	Login ID : masteradmin    password: Pass@1234
-	
-	in this login we will collect the following menu with details
-	Organization  
+In Organization page it should list out all Organization details as tabel as  
 		Code
 		Name
-		Description
+		Organisation
+		Email Id
+		Edit Button
+
+	at top keep a button "Add Organization" to add new organization in new page with details  
+		Code
+		Name
 		Address Line 1
 		Address Line 2
 		Location
@@ -47,16 +22,31 @@ Master Admin Login :
 		PinCode
 		Mobile No
 		Email Id
-        GST
-        PAN
 		Contact Person
 		Contact No
+        GST 
+        PAN
+        MSME
+		Modules
+		Logo - File Upload
 		Is Active
-	
-	Company
-		Organization
+
+	keep pagination with 25 records and search bar to search by Organization name
+
+
+
+In Company page it should list out all company details as tabel as  
 		Code
 		Name
+		Company
+		Organisation
+		Email Id
+		Edit Button
+
+	at top keep a button "Add Company" to add new organization in new page with details  
+		Code
+		Name
+		Organization- Drop down from organization page
 		Address Line 1
 		Address Line 2
 		Location
@@ -77,9 +67,84 @@ Master Admin Login :
 		Logo - File Upload
 		Is Active
 
+	keep pagination with 25 records and search bar to search by Company name
+
 Once company is added it should create a new login for that company as admin.code and password as admin@123. and it should create a role 
 admistration role. and role menu should apply for that admistration role by default
-By default it should display only the roles menu
-		
-		Modules (Will display all the modules from module tabel)
-      
+
+Ads all this pages in roles tabel.
+
+in roles page list out all roles of that company as Role Name, Manage ROles Button, EDit Button and at top keep Add Roles button to add new role. once manage role button is clicked, it should display all pages for that company to select the pages 
+
+in user page list out all users as USername, Role, Edit Button and at top keep Add New Users (Only for that Company)
+
+once a comapny is added in superadmin, it should create a user for that company as admin.{company_code} and passord as admin@123. And should create a role Admistrator and assign all pages for that role (Selected modules from company tabel)
+
+Add this Pages in App (Only add pages later we will add details later)
+
+
+Settings
+		Master data
+System Settings
+		Roles
+		Users
+		Financial Year
+Employee & Assignment
+		- Employee List
+		- Team Management
+		- Lead Assignment
+		- Target Management
+HR & Payroll
+		EMployee Dashboard
+		Employees
+		Payroll
+		Salary Slip
+		Report
+
+Sales 
+		Sales Dashboard
+		- Generate Invoice
+		- Invoice List
+		- Payment Collection
+		- Outstanding Payments
+CRM Management
+		- Projects
+		- Products / Services
+		- Customer Categories
+		- Lead Sources
+		- Lead Status
+		- Follow-up Types
+		- Payment Terms
+		- Add Customer
+Lead Management
+		  Lead Dashboard
+		- Add New Lead
+		- Lead List
+		- My Leads
+		- Unassigned Leads
+		- Lead Transfer
+Telecalling & Follow-up
+		Telecalling Dashboard
+		- Today's Follow-ups
+		- Pending Follow-ups
+		- Follow-up History
+		- Call Reports
+Sales Management
+		Sales Dashboard
+		- Sales Opportunities
+		- Sales Pipeline
+		- Quotation
+		- Quotation History
+		- Confirmed Orders
+CRM  Reports
+- Marketing Performance
+- Customer Reports
+- Lead Conversion Reports
+- Telecaller Performance
+- Sales Reports
+- Quotation Reports
+- Invoice Reports
+- Payment Reports
+
+
+only add menus at  web app dont add anything on mobile app

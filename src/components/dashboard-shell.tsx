@@ -7,56 +7,27 @@ import { signOut } from "@/app/login/actions";
 
 type Role = "superadmin" | "company_admin" | "member" | "unassigned";
 
-const navigation: Record<Role, { label: string; icon: string; pages: { label: string; href: string }[] }[]> = {
-  superadmin: [
-    {
-      label: "Setup",
-      icon: "◇",
-      pages: [
-        { label: "Organizations", href: "/dashboard/organizations" },
-        { label: "Companies", href: "/dashboard/companies" },
-      ],
-    },
-    {
-      label: "Access control",
-      icon: "⌘",
-      pages: [
-        { label: "Roles", href: "/dashboard/roles" },
-        { label: "Modules", href: "/dashboard/modules" },
-        { label: "Pages", href: "/dashboard/pages" },
-      ],
-    },
-  ],
-  company_admin: [
-    {
-      label: "Access control",
-      icon: "⌘",
-      pages: [{ label: "Roles", href: "/dashboard/roles" }],
-    },
-  ],
-  member: [],
-  unassigned: [],
-};
-
 export function DashboardShell({
   children,
   email,
   institutionName,
   role,
+  navigation,
 }: {
   children: React.ReactNode;
   email: string;
   institutionName: string;
   role: string;
+  navigation: { label: string; icon: string; pages: { label: string; href: string }[] }[];
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [openMenus, setOpenMenus] = useState<string[]>(["Setup", "Access control"]);
+  const [openMenus, setOpenMenus] = useState<string[]>([]);
   const normalizedRole: Role =
     role === "superadmin" || role === "company_admin" || role === "member"
       ? role
       : "unassigned";
-  const menus = navigation[normalizedRole];
+  const menus = navigation;
 
   function toggleMenu(label: string) {
     setOpenMenus((current) =>
@@ -82,15 +53,29 @@ export function DashboardShell({
           </button>
         </div>
         <div className="sidebar-label">{!collapsed && "WORKSPACE"}</div>
-        <Link
-          className={`nav-home${pathname === "/dashboard" ? " active" : ""}`}
-          href="/dashboard"
-          title={collapsed ? "Overview" : undefined}
-        >
-          <span className="nav-icon">⌂</span>
-          {!collapsed && <span>Overview</span>}
-        </Link>
-        {menus.map((menu) => (
+        {normalizedRole !== "superadmin" && (
+          <Link
+            className={`nav-home${pathname === "/dashboard" ? " active" : ""}`}
+            href="/dashboard"
+            title={collapsed ? "Overview" : undefined}
+          >
+            <span className="nav-icon">⌂</span>
+            {!collapsed && <span>Overview</span>}
+          </Link>
+        )}
+        {normalizedRole === "superadmin" ? menus.flatMap((menu) =>
+          menu.pages.map((page) => (
+            <Link
+              className={`nav-home${pathname === page.href ? " active" : ""}`}
+              href={page.href}
+              key={page.href}
+              title={collapsed ? page.label : undefined}
+            >
+              <span className="nav-icon">{menu.icon}</span>
+              {!collapsed && <span>{page.label}</span>}
+            </Link>
+          )),
+        ) : menus.map((menu) => (
           <div className="nav-group" key={menu.label}>
             <button
               className="nav-group-button"
@@ -126,17 +111,7 @@ export function DashboardShell({
         {normalizedRole === "unassigned" && !collapsed && (
           <p className="sidebar-note">Your account is awaiting role assignment.</p>
         )}
-        <div className="sidebar-bottom">
-          <Link
-            className={`nav-home${pathname === "/dashboard/settings" ? " active" : ""}`}
-            href="/dashboard/settings"
-            title={collapsed ? "Settings" : undefined}
-          >
-            <span className="nav-icon">⚙</span>
-            {!collapsed && <span>Settings</span>}
-          </Link>
-          {!collapsed && <p>SmartERP workspace</p>}
-        </div>
+        <div className="sidebar-bottom">{!collapsed && <p>SmartERP workspace</p>}</div>
       </aside>
 
       <div className="main-column">
@@ -151,13 +126,6 @@ export function DashboardShell({
               ♧
               <i />
             </button>
-            <Link
-              className="icon-button"
-              href="/dashboard/settings"
-              aria-label="Settings"
-            >
-              ⚙
-            </Link>
             <form action={signOut}>
               <button className="logout-button" type="submit">
                 <span aria-hidden="true">↗</span>

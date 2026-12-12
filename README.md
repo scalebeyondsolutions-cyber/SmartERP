@@ -32,3 +32,4 @@ Tenant-owned records (profiles, companies, and roles) carry organization/company
 ## Mobile client
 
 `mobile/` is an Expo-managed React Native starter for the mobile client. Copy `mobile/.env.example` to `mobile/.env.local`, set the same Supabase project URL and publishable key, then run `cd mobile` and `npm start`. The sign-in screen uses Supabase Auth; business screens and role-aware mobile navigation remain follow-up work.
+

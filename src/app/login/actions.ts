@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { loginIdentityToEmail } from "@/lib/auth-identity";
 
 export type LoginState = {
   error?: string;
@@ -12,11 +13,11 @@ export async function signIn(
   _previousState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim();
+  const identity = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
-  if (!email || !password) {
-    return { error: "Enter your email and password." };
+  if (!identity || !password) {
+    return { error: "Enter your email or username and password." };
   }
 
   if (
@@ -28,7 +29,10 @@ export async function signIn(
 
   const rememberMe = formData.get("remember") === "on";
   const supabase = await createSupabaseServerClient({ rememberMe });
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email: loginIdentityToEmail(identity),
+    password,
+  });
 
   if (error) {
     return { error: "Unable to sign in with those credentials." };

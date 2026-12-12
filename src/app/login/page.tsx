@@ -35,7 +35,7 @@ export default function LoginPage() {
           </div>
           <p className="eyebrow">Welcome back</p>
           <h2>Sign in to your account</h2>
-          <p className="muted">Enter your work email and password to continue.</p>
+          <p className="muted">Enter your work email or username and password to continue.</p>
           <LoginForm isConfigured={isConfigured} />
           {!isConfigured && (
             <div className="setup-notice" role="status">
