@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveCompany } from "@/app/dashboard/admin-actions";
+import { INDIAN_STATES_AND_UTS } from "@/lib/crm-options";
 
 type OrganizationOption = { id: string; name: string };
 type ModuleOption = { id: string; name: string; organization_id: string };
@@ -36,7 +37,6 @@ const fields = [
   ["address_line_2", "Address Line 2", false],
   ["location", "Location", false],
   ["country", "Country", false],
-  ["state", "State", false],
   ["district", "District", false],
   ["pincode", "PinCode", false],
   ["mobile_no", "Mobile No", false],
@@ -106,6 +106,16 @@ export function CompanyForm({
             />
           </label>
         ))}
+        <label className="admin-field">
+          <span>State</span>
+          <select name="state" defaultValue={company?.state ?? ""}>
+            <option value="">Select state</option>
+            {company?.state && !INDIAN_STATES_AND_UTS.some((state) => state === company.state) && (
+              <option value={company.state}>{company.state}</option>
+            )}
+            {INDIAN_STATES_AND_UTS.map((state) => <option key={state}>{state}</option>)}
+          </select>
+        </label>
       </div>
       <fieldset className="admin-fieldset">
         <legend>Modules</legend>

@@ -303,6 +303,8 @@ a {
   width: 252px;
   height: 100vh;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-right: 1px solid #e8edf0;
   background: #fff;
   transition: width 180ms ease;
@@ -887,6 +889,45 @@ a {
   text-decoration: underline;
 }
 
+.employee-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e8edf1;
+}
+
+.employee-tabs a {
+  padding: 10px 14px;
+  color: #647687;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.employee-tabs a.is-selected {
+  border-bottom: 2px solid var(--teal-dark);
+  color: var(--teal-dark);
+}
+
+.employee-education-form {
+  margin-bottom: 20px;
+}
+
+.employee-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.employee-delete-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b13d3d;
+  cursor: pointer;
+  font: inherit;
+}
+
 .crm-created-record {
   display: flex;
   align-items: center;
@@ -923,6 +964,99 @@ a {
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.admin-cell-subtitle {
+  display: block;
+  margin-top: 4px;
+  color: #84919d;
+  font-size: 10px;
+}
+
+.telecalling-overdue {
+  color: #b13d3d;
+  font-weight: 700;
+}
+
+.telecalling-notes {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+.telecalling-actions {
+  min-width: 190px;
+}
+
+.telecalling-actions > form {
+  margin-bottom: 7px;
+}
+
+.transfer-details {
+  min-width: 180px;
+  color: var(--teal-dark);
+  font-size: 11px;
+}
+
+.transfer-details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.transfer-details form {
+  display: grid;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.transfer-details select,
+.transfer-details input {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid #dfe6ea;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.transfer-details .secondary-button {
+  min-height: 32px;
+}
+
+.crm-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.crm-metric-card {
+  display: grid;
+  min-height: 112px;
+  align-content: space-between;
+  padding: 18px;
+  border: 1px solid #e8edf1;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.crm-metric-card span {
+  color: #718092;
+  font-size: 11px;
+}
+
+.crm-metric-card strong {
+  color: var(--teal-dark);
+  font-size: 26px;
+  letter-spacing: -0.5px;
+}
+
+.crm-report-links {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
 }
 
 .admin-fieldset {
@@ -1331,6 +1465,14 @@ a {
     width: 100%;
   }
 
+  .crm-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .crm-report-links {
+    flex-direction: column;
+  }
+
   .admin-search input {
     max-width: none;
   }
@@ -1381,5 +1523,53 @@ a {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+.invoice-generate-form {
+  display: grid;
+  min-width: 225px;
+  gap: 8px;
+}
+
+.invoice-payment-form {
+  display: grid;
+  min-width: 300px;
+  grid-template-columns: repeat(2, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.invoice-payment-form .primary-button {
+  grid-column: 1 / -1;
+}
+
+.invoice-totals {
+  max-width: 390px;
+  margin: 18px 0 0 auto;
+}
+
+.invoice-totals p {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid #eef1f3;
+  color: #647383;
+  font-size: 12px;
+}
+
+.invoice-totals strong {
+  color: #2e3b46;
+  text-align: right;
+}
+
+.invoice-status-row {
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .invoice-payment-form {
+    grid-template-columns: 1fr;
   }
 }

@@ -11,6 +11,12 @@ import {
   LEAD_PRIORITIES,
   LEAD_STATUSES,
 } from "@/lib/crm-options";
+import {
+  CONTACT_STATUSES,
+  CUSTOMER_RESPONSES,
+  FOLLOW_UP_MODES,
+  FOLLOW_UP_STATUSES,
+} from "@/lib/telecalling-options";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function value(formData: FormData, name: string) {
@@ -54,10 +60,11 @@ async function validateCompanyUser(
 ) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
-    .from("profiles")
+    .from("employees")
     .select("user_id")
     .eq("user_id", userId)
     .eq("company_id", companyId)
+    .eq("employment_status", "Joined")
     .maybeSingle();
   throwIfSupabaseError(error, operation);
   if (!data) {
@@ -327,4 +334,111 @@ export async function updateCustomerCategory(formData: FormData) {
 
 export async function updateProjectCategory(formData: FormData) {
   return setCategoryActive(formData, "/dashboard/project-categories", "project_categories");
+}
+
+export async function recordTelecallingFollowUp(formData: FormData) {
+  const { user, profile } = await requireCompanyPageAccess("/dashboard/todays-follow-ups");
+  if (!profile.company_id) throw new Error("Your company profile is incomplete.");
+  const route = "/dashboard/todays-follow-ups/new";
+  const leadId = value(formData, "lead_id");
+  const telecallerId = value(formData, "telecaller_id") || user.id;
+  const followUpDate = value(formData, "follow_up_date");
+  const followUpTime = value(formData, "follow_up_time");
+  const nextDate = nullableValue(formData, "next_follow_up_date");
+  const nextTime = nullableValue(formData, "next_follow_up_time");
+
+  if (!leadId || !followUpDate || !followUpTime) {
+    redirect(routeWithMessage(route, "error", "Lead, follow-up date, and follow-up time are required."));
+  }
+  if (Boolean(nextDate) !== Boolean(nextTime)) {
+    redirect(routeWithMessage(route, "error", "Enter both the next follow-up date and time, or leave both blank."));
+  }
+  if (profile.role !== "company_admin" && telecallerId !== user.id) {
+    redirect(routeWithMessage(route, "error", "Telecallers can record follow-ups only for themselves."));
+  }
+
+  let payload: Record<string, string | null>;
+  try {
+    payload = {
+      lead_id: leadId,
+      telecaller_id: telecallerId,
+      follow_up_date: followUpDate,
+      follow_up_time: followUpTime,
+      follow_up_mode: checkedValue(value(formData, "follow_up_mode"), FOLLOW_UP_MODES, "follow-up mode"),
+      contact_status: checkedValue(value(formData, "contact_status"), CONTACT_STATUSES, "contact status"),
+      customer_response: checkedValue(value(formData, "customer_response"), CUSTOMER_RESPONSES, "customer response"),
+      discussion_notes: nullableValue(formData, "discussion_notes"),
+      next_follow_up_date: nextDate,
+      next_follow_up_time: nextTime,
+      follow_up_status: checkedValue(value(formData, "follow_up_status"), FOLLOW_UP_STATUSES, "follow-up status"),
+      lead_status: checkedValue(value(formData, "lead_status"), LEAD_STATUSES, "lead status"),
+      remarks: nullableValue(formData, "remarks"),
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Check the follow-up details.";
+    redirect(routeWithMessage(route, "error", message));
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("record_telecalling_follow_up", { payload });
+  if (error) {
+    console.error("SmartERP follow-up recording failed", { code: error.code, message: error.message });
+    redirect(routeWithMessage(route, "error", error.message));
+  }
+
+  revalidatePath("/dashboard/todays-follow-ups");
+  revalidatePath("/dashboard/pending-follow-ups");
+  revalidatePath("/dashboard/follow-up-history");
+  revalidatePath("/dashboard/call-reports");
+  revalidatePath("/dashboard/lead-list");
+  redirect(routeWithMessage("/dashboard/todays-follow-ups", "saved", "Follow-up recorded and lead status updated."));
+}
+
+export async function completeTelecallingFollowUp(formData: FormData) {
+  await requireCompanyPageAccess("/dashboard/todays-follow-ups");
+  const followUpId = value(formData, "follow_up_id");
+  if (!followUpId) {
+    redirect(routeWithMessage("/dashboard/todays-follow-ups", "error", "Follow-up ID is required."));
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("complete_telecalling_follow_up", {
+    requested_follow_up_id: followUpId,
+  });
+  if (error) {
+    console.error("SmartERP follow-up completion failed", { code: error.code, message: error.message });
+    redirect(routeWithMessage("/dashboard/todays-follow-ups", "error", error.message));
+  }
+  revalidatePath("/dashboard/todays-follow-ups");
+  revalidatePath("/dashboard/pending-follow-ups");
+  revalidatePath("/dashboard/follow-up-history");
+  revalidatePath("/dashboard/call-reports");
+  redirect(routeWithMessage("/dashboard/todays-follow-ups", "saved", "Follow-up marked completed."));
+}
+
+export async function transferQualifiedLeadToSales(formData: FormData) {
+  await requireCompanyPageAccess("/dashboard/todays-follow-ups");
+  const route = "/dashboard/todays-follow-ups";
+  const leadId = value(formData, "lead_id");
+  const salesUserId = value(formData, "sales_user_id");
+  if (!leadId || !salesUserId) {
+    redirect(routeWithMessage(route, "error", "Choose a qualified lead and a sales person."));
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("transfer_qualified_lead", {
+    selected_lead_id: leadId,
+    sales_user_id: salesUserId,
+    transfer_remarks: nullableValue(formData, "transfer_remarks"),
+  });
+  if (error) {
+    console.error("SmartERP qualified lead transfer failed", { code: error.code, message: error.message });
+    redirect(routeWithMessage(route, "error", error.message));
+  }
+
+  revalidatePath("/dashboard/todays-follow-ups");
+  revalidatePath("/dashboard/pending-follow-ups");
+  revalidatePath("/dashboard/follow-up-history");
+  revalidatePath("/dashboard/lead-list");
+  revalidatePath("/dashboard/sales-opportunities");
+  redirect(routeWithMessage(route, "saved", "Qualified lead transferred to sales."));
 }

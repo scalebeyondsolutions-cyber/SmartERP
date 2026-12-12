@@ -34,6 +34,9 @@ export default async function NewLeadPage({
   throwIfSupabaseError(customerError, "Lead customer list");
   throwIfSupabaseError(projectError, "Lead project list");
   const hasChoices = Boolean(customers?.length && projects?.length && employees.length);
+  const creatorName = employees.find((employee) => employee.id === user.id)?.name
+    ?? profile.username
+    ?? `Employee ${user.id.slice(0, 8)}`;
 
   return (
     <div className="dashboard-content">
@@ -95,7 +98,7 @@ export default async function NewLeadPage({
           </label>
           <label className="admin-field">
             <span>Created By</span>
-            <input value={profile.username ?? `Employee ${user.id.slice(0, 8)}`} readOnly />
+            <input value={creatorName} readOnly />
           </label>
           <label className="admin-field">
             <span>Assigned To · Telecaller <b aria-hidden="true">*</b></span>

@@ -69,7 +69,7 @@ role_id | Updated role.
 
 5. Employee Directory
 ---------------------
-Route: ?page=employees
+
 Purpose: Add, edit, search, and list employees.
 
 Add/Edit employee fields

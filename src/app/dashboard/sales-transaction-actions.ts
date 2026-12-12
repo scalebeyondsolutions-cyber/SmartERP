@@ -1,0 +1,165 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireCompanyPageAccess } from "@/lib/admin-auth";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+function value(formData: FormData, key: string) {
+  return String(formData.get(key) ?? "").trim();
+}
+
+function feedbackPath(path: string, key: "saved" | "error", message: string) {
+  return `${path}?${key}=${encodeURIComponent(message)}`;
+}
+
+function parseDate(raw: string, label: string, required = false) {
+  if (!raw) {
+    if (required) throw new Error(`${label} is required.`);
+    return null;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    throw new Error(`Enter a valid ${label}.`);
+  }
+  const parsed = new Date(`${raw}T00:00:00.000Z`);
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== raw) {
+    throw new Error(`Enter a valid ${label}.`);
+  }
+  return raw;
+}
+
+export async function updateSalesOrder(formData: FormData) {
+  const { profile } = await requireCompanyPageAccess("/dashboard/confirmed-orders");
+  if (!profile.company_id) throw new Error("Your company profile is incomplete.");
+  const id = value(formData, "id");
+  const route = `/dashboard/confirmed-orders/${id}`;
+  const rawAdvance = value(formData, "advance_amount");
+  const advance = Number(rawAdvance);
+  let expectedDeliveryDate: string | null;
+  try {
+    expectedDeliveryDate = parseDate(value(formData, "expected_delivery_date"), "expected delivery date");
+  } catch (error) {
+    redirect(feedbackPath(route, "error", error instanceof Error ? error.message : "Check the order details."));
+  }
+  if (!id || !rawAdvance || !Number.isFinite(advance) || advance < 0 || advance > 999999999999.99) {
+    redirect(feedbackPath(route, "error", "Enter a valid non-negative advance amount."));
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("update_sales_order", {
+    selected_order_id: id,
+    selected_advance_amount: advance,
+    selected_expected_delivery_date: expectedDeliveryDate,
+    selected_order_status: value(formData, "order_status"),
+    selected_confirmation_notes: value(formData, "confirmation_notes") || null,
+  });
+  if (error) {
+    console.error("SmartERP sales order update failed", { code: error.code, message: error.message });
+    redirect(feedbackPath(route, "error", error.message));
+  }
+
+  revalidatePath("/dashboard/confirmed-orders");
+  revalidatePath(route);
+  revalidatePath("/dashboard/generate-invoice");
+  redirect(feedbackPath(route, "saved", "Sales order updated."));
+}
+
+export async function generateInvoice(formData: FormData) {
+  const { profile } = await requireCompanyPageAccess("/dashboard/generate-invoice");
+  if (!profile.company_id) throw new Error("Your company profile is incomplete.");
+  const salesOrderId = value(formData, "sales_order_id");
+  const customerGstin = value(formData, "customer_gstin").toUpperCase();
+  const initialStatus = value(formData, "invoice_status");
+  let invoiceDate: string | null;
+  let dueDate: string | null;
+  try {
+    invoiceDate = parseDate(value(formData, "invoice_date"), "invoice date", true);
+    dueDate = parseDate(value(formData, "due_date"), "due date", true);
+  } catch (error) {
+    redirect(feedbackPath("/dashboard/generate-invoice", "error", error instanceof Error ? error.message : "Check the invoice details."));
+  }
+  if (!salesOrderId || !invoiceDate || !dueDate || !["Draft", "Issued"].includes(initialStatus)) {
+    redirect(feedbackPath("/dashboard/generate-invoice", "error", "Select an order, invoice dates, and a valid initial status."));
+  }
+  if (customerGstin && !/^[A-Z0-9]{15}$/.test(customerGstin)) {
+    redirect(feedbackPath("/dashboard/generate-invoice", "error", "Customer GSTIN must be 15 letters or numbers."));
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: invoiceId, error } = await supabase.rpc("generate_invoice", {
+    selected_sales_order_id: salesOrderId,
+    selected_invoice_date: invoiceDate,
+    selected_due_date: dueDate,
+    selected_initial_status: initialStatus,
+    selected_customer_gstin: customerGstin || null,
+  });
+  if (error) {
+    console.error("SmartERP invoice generation failed", { code: error.code, message: error.message });
+    redirect(feedbackPath("/dashboard/generate-invoice", "error", error.message));
+  }
+  if (typeof invoiceId !== "string") throw new Error("Invoice generation did not return its record ID.");
+
+  revalidatePath("/dashboard/generate-invoice");
+  revalidatePath("/dashboard/invoice-list");
+  revalidatePath("/dashboard/payment-collection");
+  revalidatePath("/dashboard/outstanding-payments");
+  redirect(feedbackPath(`/dashboard/invoice-list/${invoiceId}`, "saved", "Invoice generated."));
+}
+
+export async function issueInvoice(formData: FormData) {
+  const { profile } = await requireCompanyPageAccess("/dashboard/invoice-list");
+  if (!profile.company_id) throw new Error("Your company profile is incomplete.");
+  const invoiceId = value(formData, "invoice_id");
+  if (!invoiceId) throw new Error("Invoice ID is required.");
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("issue_invoice", { selected_invoice_id: invoiceId });
+  if (error) {
+    console.error("SmartERP invoice issue failed", { code: error.code, message: error.message });
+    redirect(feedbackPath(`/dashboard/invoice-list/${invoiceId}`, "error", error.message));
+  }
+  revalidatePath("/dashboard/invoice-list");
+  revalidatePath(`/dashboard/invoice-list/${invoiceId}`);
+  revalidatePath("/dashboard/payment-collection");
+  revalidatePath("/dashboard/outstanding-payments");
+  redirect(feedbackPath(`/dashboard/invoice-list/${invoiceId}`, "saved", "Invoice issued."));
+}
+
+export async function recordInvoicePayment(formData: FormData) {
+  const { profile } = await requireCompanyPageAccess("/dashboard/payment-collection");
+  if (!profile.company_id) throw new Error("Your company profile is incomplete.");
+  const invoiceId = value(formData, "invoice_id");
+  const route = invoiceId
+    ? `/dashboard/payment-collection?invoice_id=${encodeURIComponent(invoiceId)}`
+    : "/dashboard/payment-collection";
+  const rawAmount = value(formData, "payment_amount");
+  const amount = Number(rawAmount);
+  let paymentDate: string | null;
+  try {
+    paymentDate = parseDate(value(formData, "payment_date"), "payment date", true);
+  } catch (error) {
+    redirect(feedbackPath(route, "error", error instanceof Error ? error.message : "Check the payment details."));
+  }
+  if (!invoiceId || !rawAmount || !Number.isFinite(amount) || amount <= 0 || amount > 999999999999.99 || !paymentDate) {
+    redirect(feedbackPath(route, "error", "Enter a valid invoice, payment date, and positive payment amount."));
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("record_invoice_payment", {
+    selected_invoice_id: invoiceId,
+    selected_payment_date: paymentDate,
+    selected_payment_amount: amount,
+    selected_payment_mode: value(formData, "payment_mode"),
+    selected_transaction_reference: value(formData, "transaction_reference") || null,
+    selected_received_by: value(formData, "received_by"),
+    selected_remarks: value(formData, "remarks") || null,
+  });
+  if (error) {
+    console.error("SmartERP invoice payment failed", { code: error.code, message: error.message });
+    redirect(feedbackPath(route, "error", error.message));
+  }
+
+  revalidatePath("/dashboard/invoice-list");
+  revalidatePath(`/dashboard/invoice-list/${invoiceId}`);
+  revalidatePath("/dashboard/payment-collection");
+  revalidatePath("/dashboard/outstanding-payments");
+  redirect(feedbackPath(route, "saved", "Payment recorded."));
+}

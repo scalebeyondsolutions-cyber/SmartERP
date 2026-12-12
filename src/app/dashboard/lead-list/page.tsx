@@ -39,7 +39,7 @@ export default async function LeadListPage({
       ? supabase.from("projects").select("id, name").in("id", projectIds)
       : Promise.resolve({ data: [], error: null }),
     employeeIds.length
-      ? supabase.from("profiles").select("user_id, username").in("user_id", employeeIds)
+      ? supabase.from("employees").select("user_id, name").in("user_id", employeeIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
   throwIfSupabaseError(customersResult.error, "Lead customer lookup");
@@ -49,7 +49,7 @@ export default async function LeadListPage({
   const projectNames = new Map((projectsResult.data ?? []).map((project) => [project.id, project.name]));
   const employeeNames = new Map((employeesResult.data ?? []).map((employee) => [
     employee.user_id,
-    employee.username || `Employee ${employee.user_id.slice(0, 8)}`,
+    employee.name,
   ]));
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);

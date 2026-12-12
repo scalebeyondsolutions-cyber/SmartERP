@@ -4,15 +4,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function getCompanyEmployeeOptions(companyId: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
-    .from("profiles")
-    .select("user_id, username")
+    .from("employees")
+    .select("user_id, name")
     .eq("company_id", companyId)
-    .order("username");
+    .eq("employment_status", "Joined")
+    .order("name");
   throwIfSupabaseError(error, "Company employee list");
 
   return (data ?? []).map((employee) => ({
     id: employee.user_id,
-    name: employee.username || `Employee ${employee.user_id.slice(0, 8)}`,
+    name: employee.name,
   }));
 }
 
