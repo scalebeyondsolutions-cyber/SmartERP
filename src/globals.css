@@ -858,6 +858,73 @@ a {
   box-shadow: 0 0 0 3px rgba(22, 124, 121, 0.1);
 }
 
+.admin-textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 11px;
+  border: 1px solid #dfe6ea;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.admin-textarea:focus {
+  border-color: #3a9a91;
+  box-shadow: 0 0 0 3px rgba(22, 124, 121, 0.1);
+}
+
+.admin-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.admin-feedback a {
+  color: var(--teal-dark);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.crm-created-record {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-category-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-category-form > .admin-field {
+  width: min(440px, 100%);
+}
+
+.admin-category-form .primary-button {
+  min-height: 41px;
+}
+
+.admin-category-form .admin-field input {
+  min-height: 41px;
+}
+
+.admin-category-form .primary-button,
+.admin-inline-action {
+  white-space: nowrap;
+}
+
+.admin-inline-action {
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .admin-fieldset {
   min-width: 0;
   padding: 16px;
@@ -1252,6 +1319,16 @@ a {
   .admin-search {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .admin-category-form,
+  .crm-created-record {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-category-form > .admin-field {
+    width: 100%;
   }
 
   .admin-search input {

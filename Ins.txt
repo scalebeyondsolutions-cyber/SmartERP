@@ -150,4 +150,259 @@ CRM  Reports
 only add menus at  web app dont add anything on mobile app
 
 
+2. Customer Registration – Marketing Team
+When a marketing person visits a customer location, they should register the customer first.
+
+Menu: Customer Management → Add Customer
+Field name	Field type
+Customer ID	Auto-generated
+Customer Type	Individual / Business / Institution
+Customer Name	Text
+Company / Institution Name	Text
+Contact Person	Text
+Mobile Number	Number
+Alternate Mobile	Number
+Email Address	Email
+Address	Textarea
+City	Text
+District	Text
+State	Dropdown
+Pincode	Number
+Customer Category	Dropdown
+Lead Source	Field Visit / Reference / Other
+Visited By	Employee dropdown
+Visit Date	Date
+Visit Notes	Textarea
+Next Visit Date	Date
+Customer Status	Active / Inactive
+Created Date	Auto
+
+Important: Customer registration and lead creation should be separate. One customer can have multiple leads for different projects.
+3. Project Management
+Menu: Master Management → Projects
+
+This is important because your marketing team starts a lead by selecting a project.
+Field name	Field type
+Project ID	Auto-generated
+Project Name	Text
+Project Code	Text
+Project Description	Textarea
+Project Category	Dropdown
+Estimated Project Value	Amount
+Project Start Date	Date
+Project End Date	Date
+Project Status	Active / Inactive
+
+Example projects:
+- Digital Marketing
+- Website Development
+- Software Development
+- School ERP
+- College ERP
+- Branding & Design
+- Social Media Marketing
+4. Lead Management – Marketing Team
+Menu: Lead Management → Add New Lead
+Core Module
+Field name	Field type
+Lead ID	Auto-generated
+Customer ID	Customer dropdown
+Project ID	Project dropdown
+Lead Title	Text
+Lead Description	Textarea
+Requirement Details	Textarea
+Estimated Budget	Amount
+Expected Closing Date	Date
+Lead Priority	High / Medium / Low
+Lead Source	Dropdown
+Created By	Marketing Employee
+Assigned To	Telecaller dropdown
+Lead Created Date	Auto
+Lead Status	New / Assigned / Contacted / Qualified / Not Interested / Converted / Lost
+
+Suggested workflow:
+
+Marketing person registers a customer → Selects project → Adds requirements → Creates lead → Assigns to telecaller.
+5. Telecalling & Follow-up Management
+Menu: Telecalling → Today's Follow-ups
+
+This is the primary working screen for telecallers.
+Field name	Field type
+Follow-up ID	Auto-generated
+Lead ID	Lead dropdown
+Customer Name	Auto-fetch
+Project Name	Auto-fetch
+Telecaller Name	Employee dropdown
+Follow-up Date	Date
+Follow-up Time	Time
+Follow-up Mode	Phone / WhatsApp / Email / Direct Visit
+Contact Status	Connected / Not Connected / Busy / Switched Off
+Customer Response	Interested / Not Interested / Need Time
+Discussion Notes	Textarea
+Next Follow-up Date	Date
+Next Follow-up Time	Time
+Follow-up Status	Completed / Pending
+Lead Status	Dropdown
+Remarks	Textarea
+
+Important functionality:
+- Show today's follow-ups automatically.
+- Show overdue follow-ups.
+- Maintain complete follow-up history.
+- Allow telecallers to update lead status.
+- Allow telecallers to transfer qualified leads to sales team.
+6. Sales Opportunity Management
+When a telecaller identifies a serious customer, the lead should move to the sales team.
+
+Menu: Sales Management → Sales Opportunities
+Field name	Field type
+Opportunity ID	Auto-generated
+Lead ID	Lead reference
+Customer ID	Customer reference
+Project ID	Project reference
+Opportunity Name	Text
+Requirement Summary	Textarea
+Estimated Deal Value	Amount
+Sales Person	Employee dropdown
+Assigned Date	Date
+Expected Closing Date	Date
+Opportunity Stage	New / Discussion / Negotiation / Quotation Sent / Won / Lost
+Competitor Details	Text
+Remarks	Textarea
+
+7. Quotation Management – Sales Team
+Menu: Sales Management → Create Quotation
+
+This module should support multiple products or services in one quotation.
+Quotation header fields
+Field name	Field type
+Quotation ID	Auto-generated
+Quotation Number	Auto-generated
+Quotation Date	Date
+Valid Until	Date
+Customer ID	Customer dropdown
+Lead ID	Lead reference
+Opportunity ID	Opportunity reference
+Project ID	Project reference
+Contact Person	Auto-fetch
+Mobile Number	Auto-fetch
+Billing Address	Auto-fetch
+Sales Person	Employee
+Payment Terms	Dropdown
+Delivery Terms	Text
+Notes	Textarea
+Terms & Conditions	Textarea
+Subtotal	Calculated
+Discount Amount	Calculated
+Taxable Amount	Calculated
+GST Amount	Calculated
+Grand Total	Calculated
+Quotation Status	Draft / Sent / Viewed / Accepted / Rejected / Expired
+
+Quotation item details
+Field name	Field type
+Item ID	Auto
+Product / Service	Dropdown
+Description	Text
+Quantity	Number
+Unit	Dropdown
+Rate	Amount
+Discount	Amount / Percentage
+GST Percentage	Percentage
+Tax Amount	Calculated
+Total Amount	Calculated
+
+Important features:
+- Generate quotation PDF.
+- Send quotation through email or WhatsApp.
+- Edit and revise quotations.
+- Maintain quotation version history.
+- Record customer acceptance or rejection.
+8. Order Confirmation
+When the customer accepts a quotation, create a confirmed sales order.
+
+Menu: Sales Management → Confirmed Orders
+Field name	Field type
+Order ID	Auto-generated
+Order Number	Auto-generated
+Quotation ID	Quotation reference
+Customer ID	Customer reference
+Project ID	Project reference
+Order Date	Date
+Order Value	Amount
+Advance Amount	Amount
+Balance Amount	Calculated
+Payment Terms	Text
+Expected Delivery Date	Date
+Order Status	Confirmed / Processing / Completed / Cancelled
+Confirmation Notes	Textarea
+
+9. Invoice & Payment Management
+Menu: Invoice & Payments → Generate Invoice
+Invoice header
+Field name	Field type
+Invoice ID	Auto-generated
+Invoice Number	Auto-generated
+Invoice Date	Date
+Order ID	Order reference
+Quotation ID	Quotation reference
+Customer ID	Customer reference
+Customer GSTIN	Text
+Billing Address	Text
+Due Date	Date
+Subtotal	Calculated
+Discount	Amount
+Taxable Amount	Calculated
+CGST	Calculated
+SGST	Calculated
+IGST	Calculated
+Grand Total	Calculated
+Paid Amount	Calculated
+Balance Amount	Calculated
+Invoice Status	Draft / Issued / Partially Paid / Paid / Overdue
+
+Payment collection
+Field name	Field type
+Payment ID	Auto-generated
+Invoice ID	Invoice reference
+Customer ID	Customer reference
+Payment Date	Date
+Payment Amount	Amount
+Payment Mode	Cash / UPI / Bank Transfer / Cheque
+Transaction Reference	Text
+Received By	Employee
+Remarks	Text
+
+Allow multiple payments against one invoice.
+10. Overall CRM Workflow
+This is the recommended business flow for your application.
+MARKETING TEAM
+
+Customer Visit → Customer Registration
+
+LEAD CREATION
+
+Select Project → Add Requirements → Create Lead
+
+TELECALLING TEAM
+
+Call Customer → Follow-up → Qualify Lead
+
+SALES OPPORTUNITY
+
+Assign Sales Person → Discussion → Negotiation
+
+QUOTATION
+
+Create → Send → Customer Acceptance
+
+ORDER CONFIRMATION
+
+Confirm Order → Record Advance
+
+ACCOUNTS TEAM
+
+Generate Invoice → Collect Payment → Close
+
+
 

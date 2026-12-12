@@ -53,6 +53,61 @@ export async function requireAppProfile(roles?: AppProfile["role"][]) {
   return { user: current.user, profile: current.profile };
 }
 
+export async function requireCompanyPageAccess(
+  route: string,
+  roles: Extract<AppProfile["role"], "company_admin" | "member">[] = [
+    "company_admin",
+    "member",
+  ],
+) {
+  const current = await requireAppProfile(roles);
+  const { profile } = current;
+  if (!profile.company_id || !profile.business_role_id) {
+    notFound();
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: page, error: pageError } = await supabase
+    .from("pages")
+    .select("id, module_id")
+    .eq("route", route)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (pageError) {
+    throw new Error("Unable to verify your page access.");
+  }
+  if (!page) {
+    notFound();
+  }
+
+  const [{ data: assignment, error: assignmentError }, { data: enabledModule, error: moduleError }] =
+    await Promise.all([
+      supabase
+        .from("role_pages")
+        .select("page_id")
+        .eq("role_id", profile.business_role_id)
+        .eq("page_id", page.id)
+        .maybeSingle(),
+      page.module_id
+        ? supabase
+            .from("company_modules")
+            .select("module_id")
+            .eq("company_id", profile.company_id)
+            .eq("module_id", page.module_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+    ]);
+
+  if (assignmentError || moduleError) {
+    throw new Error("Unable to verify your page access.");
+  }
+  if (!assignment || !enabledModule) {
+    notFound();
+  }
+
+  return current;
+}
+
 export function throwIfSupabaseError(
   error: { message: string; code?: string } | null,
   operation: string,
