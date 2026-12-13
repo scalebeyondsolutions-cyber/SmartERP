@@ -31,5 +31,22 @@ Tenant-owned records (profiles, companies, and roles) carry organization/company
 
 ## Mobile client
 
-`mobile/` is an Expo-managed React Native starter for the mobile client. Copy `mobile/.env.example` to `mobile/.env.local`, set the same Supabase project URL and publishable key, then run `cd mobile` and `npm start`. The sign-in screen uses Supabase Auth; business screens and role-aware mobile navigation remain follow-up work.
+`mobile/` is the Expo mobile client. Copy `mobile/.env.example` to `mobile/.env.local`, set the same Supabase project URL and publishable key used by the web app, then run `cd mobile` and `npm start`. Mobile sign-in uses the same Supabase Auth identity as web. The Home tab shows only Mobile App pages assigned to the signed-in employee's company role; the company must have the Mobile App module enabled and pages assigned in **Dashboard → Roles**. The 13 listed screens are navigable shells in this release; workflow-specific forms and data actions are not wired up yet.
+
+The Mobile App module and its 13 pages are added by `supabase/migrations/20261212009000_mobile_app_module.sql`. Apply the migration after the existing migrations, enable the module for the organization/company, then assign the required pages to each role.
+
+## Build an Android APK
+
+The APK is built with EAS; Vercel publishes only the mobile web version. The configured Android package ID is `com.smarterp.mobile`. From PowerShell:
+
+```powershell
+Set-Location mobile
+npx eas-cli@latest login
+npx eas-cli@latest build:configure
+npx eas-cli@latest build --platform android --profile preview
+```
+
+In the Expo project dashboard, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the **preview** environment using the same Supabase project values as the web app. Never add a service-role key. On the first build, follow the prompts to link or create the EAS project. When the build completes, open the build URL shown by EAS or go to **Expo dashboard → Builds**, select the Android build, and download the `.apk` file. The APK can then be installed on Android devices; store submissions use a separate production build and require store setup.
+
+For Vercel web deployment and native release notes, see [mobile/DEPLOYMENT.md](./mobile/DEPLOYMENT.md).
 

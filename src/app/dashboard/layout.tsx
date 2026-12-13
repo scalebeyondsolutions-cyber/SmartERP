@@ -31,13 +31,15 @@ async function getRoleNavigation(
 
   const moduleIds = [...new Set((pages ?? []).flatMap((page) => page.module_id ? [page.module_id] : []))];
   const { data: modules, error: modulesError } = moduleIds.length
-    ? await supabase.from("modules").select("id, name, sort_order").in("id", moduleIds).order("sort_order")
+    ? await supabase.from("modules").select("id, name, module_key, sort_order").in("id", moduleIds).order("sort_order")
     : { data: [], error: null };
   if (modulesError) throw new Error("Unable to load your page modules.");
   const moduleNames = new Map((modules ?? []).map((module) => [module.id, module.name]));
+  const moduleKeys = new Map((modules ?? []).map((module) => [module.id, module.module_key]));
   const menuMap = new Map<string, { icon: string; pages: { label: string; href: string }[] }>();
   for (const page of pages ?? []) {
     if (page.route === "/dashboard") continue;
+    if (page.module_id && moduleKeys.get(page.module_id) === "mobile-app") continue;
     const menuName = page.module_id ? moduleNames.get(page.module_id) ?? "Workspace" : "Workspace";
     const menu = menuMap.get(menuName) ?? { icon: "◇", pages: [] };
     menu.pages.push({ label: page.name, href: page.route });
