@@ -278,6 +278,10 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  effective_user_id uuid;
+  effective_company_id uuid;
+  effective_role text;
 begin
   if requested_user_id is null then
     raise exception 'A signed-in company user is required to save quotations.';
@@ -290,6 +294,25 @@ begin
     true
   );
   perform set_config('request.jwt.claim.role', 'authenticated', true);
+
+  effective_user_id := auth.uid();
+  if effective_user_id is distinct from requested_user_id then
+    raise exception 'Quotation save could not establish the signed-in user context.';
+  end if;
+
+  effective_company_id := public.current_company_id();
+  if effective_company_id is null then
+    raise exception 'Quotation save requires a company profile for the signed-in user.';
+  end if;
+
+  effective_role := public.current_app_role();
+  if effective_role is null or effective_role not in ('company_admin', 'member') then
+    raise exception 'Quotation save requires a company-admin or member profile.';
+  end if;
+
+  if not public.current_user_has_page_access('/dashboard/quotation') then
+    raise exception 'The signed-in user role does not have access to the Quotation page.';
+  end if;
 
   return public.save_quotation(payload);
 end;
