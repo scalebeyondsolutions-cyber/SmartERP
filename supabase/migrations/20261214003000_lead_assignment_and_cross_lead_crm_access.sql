@@ -189,7 +189,6 @@ security definer
 set search_path = ''
 as $$
 declare
-  current_role text;
   selected_lead_id uuid := nullif(payload ->> 'lead_id', '')::uuid;
   selected_telecaller_id uuid := coalesce(
     nullif(payload ->> 'telecaller_id', '')::uuid,
@@ -197,41 +196,11 @@ declare
   );
   follow_up_id uuid;
 begin
-  select profile.role
-    into current_role
-    from public.profiles as profile
-    where profile.user_id = requested_user_id
-      and profile.company_id = requested_company_id;
-
-  if requested_user_id is null
-     or requested_company_id is null
-     or not found
-     or current_role not in ('company_admin', 'member') then
-    raise exception 'Your company user profile is not eligible to record follow-ups.';
+  if requested_user_id is null or requested_company_id is null then
+    raise exception 'A signed-in company user is required to record follow-ups.';
   end if;
 
-  if not exists (
-    select 1
-    from public.profiles as profile
-    join public.role_pages as assignment
-      on assignment.role_id = profile.business_role_id
-    join public.pages as page
-      on page.id = assignment.page_id
-    join public.company_modules as enabled_module
-      on enabled_module.company_id = profile.company_id
-     and enabled_module.module_id = page.module_id
-    where profile.user_id = requested_user_id
-      and profile.company_id = requested_company_id
-      and page.route = '/dashboard/todays-follow-ups'
-      and page.is_active
-  ) then
-    raise exception 'Your role is not permitted to record follow-ups.';
-  end if;
-
-  if current_role <> 'company_admin' and selected_telecaller_id <> requested_user_id then
-    raise exception 'Telecallers can record follow-ups only for themselves.';
-  end if;
-
+  -- This service_role-only procedure is called after the server action checks page access and role.
   if not exists (
     select 1
     from public.leads as lead
