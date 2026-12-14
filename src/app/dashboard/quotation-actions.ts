@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
+import { requireAppProfile, requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -23,7 +23,7 @@ function isQuotationPdfPath(path: string, companyId: string, quotationId: string
 }
 
 export async function saveQuotation(formData: FormData) {
-  const { profile } = await requireCompanyPageAccess(QUOTATION_ROUTE);
+  const { profile } = await requireAppProfile();
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const id = value(formData, "id");
   const route = id ? `${QUOTATION_ROUTE}/${id}` : `${QUOTATION_ROUTE}/new`;
