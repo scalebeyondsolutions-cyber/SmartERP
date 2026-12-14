@@ -3,7 +3,7 @@ import { FormFeedback, PageHeader } from "@/components/admin-ui";
 import { recordTelecallingFollowUp } from "@/app/dashboard/crm-actions";
 import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
 import { getCompanyEmployeeOptions } from "@/lib/crm-data";
-import { LEAD_STATUSES } from "@/lib/crm-options";
+import { LEAD_STATUSES, OPEN_LEAD_STATUSES } from "@/lib/crm-options";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   CONTACT_STATUSES,
@@ -21,16 +21,12 @@ export default async function RecordFollowUpPage({
   const { user, profile } = await requireCompanyPageAccess("/dashboard/todays-follow-ups");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const supabase = await createSupabaseServerClient();
-  const statuses = LEAD_STATUSES.filter((status) => !["Converted", "Lost", "Not Interested"].includes(status));
-  let leadQuery = supabase
+  const leadQuery = supabase
     .from("leads")
     .select("id, title, customer_id, project_id, assigned_to")
     .eq("company_id", profile.company_id)
-    .in("status", statuses)
+    .in("status", [...OPEN_LEAD_STATUSES])
     .order("created_at", { ascending: false });
-  if (profile.role !== "company_admin") {
-    leadQuery = leadQuery.eq("assigned_to", user.id);
-  }
   const [{ data: leads, error: leadsError }, employees, params] = await Promise.all([
     leadQuery,
     getCompanyEmployeeOptions(profile.company_id),
@@ -58,7 +54,7 @@ export default async function RecordFollowUpPage({
       <FormFeedback error={params.error} />
       {!leads?.length && (
         <p className="admin-feedback admin-feedback-error">
-          No active leads are assigned to you. <Link href="/dashboard/lead-list">View lead list</Link>.
+          No open leads are available in your company. <Link href="/dashboard/lead-list">View lead list</Link>.
         </p>
       )}
       <form className="admin-form" action={recordTelecallingFollowUp}>

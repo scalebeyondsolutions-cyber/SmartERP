@@ -1,0 +1,178 @@
+SMARTERP PROJECT FLOW
+====================
+
+1. SYSTEM OVERVIEW
+------------------
+Web application: Next.js
+Authentication: Supabase Auth
+Database: Supabase PostgreSQL
+Access control: company roles, assigned pages, and PostgreSQL Row Level Security
+Web deployment: Vercel
+Mobile application: Expo / React Native scaffold in mobile/
+
+The web and mobile clients use the same Supabase project and authenticated user
+identity. The mobile client currently provides sign-in and role-filtered page
+navigation; its business pages are navigation shells, not complete workflows.
+
+2. ORGANIZATION AND USER ACCESS
+------------------------------
+Superadmin
+  -> Create organization
+  -> Enable organization modules
+  -> Create company under the organization
+  -> Enable company modules and create company administrator
+
+Company administrator
+  -> Create company roles
+  -> In System Settings > Roles, select the pages each role may access
+  -> Create employees/users and assign company roles
+
+User sign-in
+  -> Supabase Auth authenticates the user
+  -> Application loads the user's profile
+  -> Profile supplies organization, company, role, and business role
+  -> Navigation is built from that role's assigned pages
+  -> Each page/action checks page access and company scope
+  -> PostgreSQL RLS applies the final data boundary
+
+Tenant boundary:
+  Organization
+    -> Company
+      -> Company-owned business records
+
+Business records and server actions must use the signed-in profile's company.
+The browser must not choose another organization or company as its data scope.
+
+3. MAIN WEB BUSINESS FLOWS
+--------------------------
+CRM AND LEADS
+  Add Customer
+    -> Customer List
+      -> Create Lead
+        -> Lead List
+        -> My Leads
+        -> Unassigned Leads
+          -> Pick
+            -> Lead is assigned to the signed-in user
+        -> Lead Transfer
+          -> Transfer to a company employee or return to Unassigned Leads
+          -> Assignment change is recorded in lead history
+        -> Lead Assignment
+          -> List employees by Employee ID and Employee Name
+          -> Manage Leads opens open leads grouped by customer
+          -> Select leads and save to assign or reassign them to that employee
+          -> Unchecked leads keep their existing assignment
+          -> Assignment changes are recorded in lead history
+          -> Grant the Lead Assignment page under Lead Management to the role
+
+  My Leads card / Lead List Edit
+    -> Lead details
+      -> Detail: view and edit lead fields
+      -> Call Tracking: view Phone interaction logs
+      -> Follow-ups: view all recorded follow-ups
+      -> Quotations: view quotations linked to the lead
+      -> History: view assignment from/to, changed by, date, and details
+
+  Today's Follow-ups
+    -> Record a telecalling follow-up for any open company lead
+    -> The lead does not have to be assigned to the person recording the call
+    -> Lead status is updated
+    -> Activity appears in follow-up history and call reports
+
+SALES
+  Qualified Lead
+    -> Sales Opportunity
+      -> Create or revise Quotation
+        -> A quotation-page user may link any company lead or opportunity
+        -> Accepted quotation creates a Confirmed Order
+          -> Generate Invoice
+            -> Invoice List
+              -> Payment Collection
+              -> Outstanding Payments
+
+COMPANY OPERATIONS
+  Projects and Categories
+  Employee Directory and Users
+  Team Management
+    -> Manage team members
+    -> Manage team projects
+  Financial Year
+  Products / Services and Payment Terms
+
+4. CREATE AND EDIT PAGE PATTERN
+------------------------------
+Listing page
+  -> Add or Edit page
+    -> Server action validates input and the signed-in user's access
+    -> Database function validates tenant ownership and relationships
+    -> PostgreSQL commits the change under the company scope
+    -> Relevant pages are revalidated
+    -> User returns to the corresponding listing page
+
+If validation or authorization fails, show the error and do not report the
+operation as successful.
+
+5. AUTHORIZATION ERROR CHECKLIST
+--------------------------------
+"You are not allowed to save quotations."
+  The save_quotation database function requires:
+    - An authenticated company user (company_admin or member)
+    - A valid company profile
+    - The Quotation page assigned to that user's role
+  Check Dashboard > System Settings > Roles > the user's role. Under the Sales
+  Management module, enable Quotation. Also verify the Sales Management module
+  is enabled for the company and that the user's profile has the expected
+  company, business role, and role assignment. The page must be assigned to
+  the role actually selected on that user's profile, not merely another role.
+  Apply pending Supabase migrations and confirm Vercel uses the same Supabase
+  project where the role was configured.
+
+Quotation data prerequisites (these fail with different, more specific errors):
+  - Customer from the user's company
+  - Active project from the user's company
+  - Joined employee as salesperson; a member can quote only for themselves
+  - Active payment terms from the user's company
+  - Quotation date, valid-until date, and at least one valid item
+  - If a lead or opportunity is linked, its customer and project must match
+  - Quotation-page users can choose leads/opportunities across their company;
+    lead ownership is not a prerequisite
+  An opportunity is optional; it does not have to be accepted before a
+  quotation can be created. A catalog product is also optional when entering a
+  custom item description.
+
+If the exact "You are not allowed to save quotations." message persists after
+the role and module checks, it is not caused by a missing customer, project,
+payment term, or quotation item. Verify that the signed-in user's profile role
+is company_admin or member, that its business_role_id is the role being edited,
+and that the deployed database function and application use the intended
+Supabase project.
+
+Call/follow-up recording authorization
+  The existing web flow records a telecalling follow-up, not an audio file.
+  Its database function requires:
+    - An authenticated company user (company_admin or member)
+    - Today's Follow-ups assigned to that user's role
+  Check Dashboard > System Settings > Roles > the user's role. Under the
+  Telecalling & Follow-up module, enable Today's Follow-ups. The selected lead
+  must belong to the same company, but does not have to be assigned to the
+  caller. The selected telecaller must belong to the same company, and the form
+  needs a lead, date,
+  time, and valid follow-up/contact/response/status values. No quotation or
+  sales-opportunity workflow is required before recording a follow-up.
+
+The current database schema stores call interaction fields and notes in
+telecalling_followups. It does not store audio recordings. Adding audio capture
+or playback requires a separate recording/storage workflow.
+
+6. DEPLOYMENT FLOW
+------------------
+Code change
+  -> Run npm run typecheck and npm run build
+  -> Apply new SQL migrations to the intended Supabase project in filename order
+  -> Deploy the web app to Vercel with the public Supabase URL/key configured
+  -> Verify role page assignments and company module enablement
+  -> Sign in and test the workflow with the intended user role
+
+The mobile app uses mobile/.env.local for local Expo configuration or
+EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in its
+deployment environment. Never place a service-role key in the mobile client.

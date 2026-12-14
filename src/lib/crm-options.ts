@@ -50,6 +50,9 @@ export const LEAD_STATUSES = [
   "Converted",
   "Lost",
 ] as const;
+export const OPEN_LEAD_STATUSES = LEAD_STATUSES.filter(
+  (status) => !["Not Interested", "Converted", "Lost"].includes(status),
+);
 
 export function crmRecordNumber(prefix: string, id: string) {
   return `${prefix}-${id.replace(/-/g, "").slice(0, 8).toUpperCase()}`;

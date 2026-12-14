@@ -8,4 +8,7 @@ coverage/
 .env
 .env.*
 !.env.example
-mobile 
+mobile
+!/mobile/
+/mobile/*
+!/mobile/flow.txt
