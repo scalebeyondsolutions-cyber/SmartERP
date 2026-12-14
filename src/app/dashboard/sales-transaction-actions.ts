@@ -128,7 +128,14 @@ export async function generateInvoice(formData: FormData) {
 export async function createDirectInvoice(formData: FormData) {
   const { profile } = await requireCompanyPageAccess("/dashboard/generate-invoice");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
-  const route = "/dashboard/generate-invoice?new=1";
+  const quotationId = value(formData, "quotation_id");
+  const quotationVersionId = value(formData, "quotation_version_id");
+  const route = quotationId
+    ? `/dashboard/generate-invoice?quotation_id=${encodeURIComponent(quotationId)}`
+    : "/dashboard/generate-invoice?new=1";
+  if (Boolean(quotationId) !== Boolean(quotationVersionId)) {
+    redirect(feedbackPath(route, "error", "The quotation version could not be verified."));
+  }
   let items: unknown;
   try {
     items = JSON.parse(value(formData, "items_json"));
@@ -150,7 +157,13 @@ export async function createDirectInvoice(formData: FormData) {
     items,
   };
   const supabase = await createSupabaseServerClient();
-  const { data: invoiceId, error } = await supabase.rpc("create_direct_invoice", { payload });
+  const { data: invoiceId, error } = quotationId
+    ? await supabase.rpc("create_direct_invoice_from_quotation", {
+      payload,
+      selected_quotation_id: quotationId,
+      selected_version_id: quotationVersionId,
+    })
+    : await supabase.rpc("create_direct_invoice", { payload });
   if (error) {
     console.error("SmartERP direct invoice creation failed", { code: error.code, message: error.message });
     redirect(feedbackPath(route, "error", error.message));

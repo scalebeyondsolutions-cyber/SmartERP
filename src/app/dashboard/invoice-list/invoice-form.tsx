@@ -16,6 +16,15 @@ type InvoiceItem = {
   gst_percentage: number;
 };
 
+export type InvoiceFormItem = InvoiceItem;
+
+export type InvoiceFormInitialValues = {
+  customer_id: string;
+  project_id: string;
+  sales_person: string;
+  payment_terms_id: string;
+};
+
 function roundMoney(value: number) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
@@ -41,6 +50,10 @@ export function InvoiceForm({
   salesPeople,
   today,
   defaultDueDate,
+  initialValues,
+  initialItems,
+  quotationId,
+  quotationVersionId,
   error,
 }: {
   customers: QuoteCustomerOption[];
@@ -50,9 +63,13 @@ export function InvoiceForm({
   salesPeople: QuoteSalesPersonOption[];
   today: string;
   defaultDueDate: string;
+  initialValues?: InvoiceFormInitialValues;
+  initialItems?: InvoiceFormItem[];
+  quotationId?: string;
+  quotationVersionId?: string;
   error?: string;
 }) {
-  const [items, setItems] = useState<InvoiceItem[]>([newItem()]);
+  const [items, setItems] = useState<InvoiceItem[]>(initialItems?.length ? initialItems : [newItem()]);
   const units = [...new Set(["Each", "Hour", "Day", "Month", ...products.map((product) => product.unit)])];
   const totals = useMemo(() => items.reduce((result, item) => {
     const gross = roundMoney(Number(item.quantity || 0) * Number(item.rate || 0));
@@ -88,35 +105,37 @@ export function InvoiceForm({
   return (
     <form className="admin-form quotation-form" action={createDirectInvoice}>
       <input type="hidden" name="items_json" value={JSON.stringify(items)} />
+      {quotationId && <input type="hidden" name="quotation_id" value={quotationId} />}
+      {quotationVersionId && <input type="hidden" name="quotation_version_id" value={quotationVersionId} />}
       {error && <p className="admin-feedback admin-feedback-error" role="alert">{error}</p>}
       <div className="quotation-number">
-        <strong>Invoice number generated on save</strong>
+        <strong>{quotationId ? "Invoice details loaded from quotation" : "Invoice number generated on save"}</strong>
         <span>This invoice will be issued and ready for payment collection.</span>
       </div>
       <div className="admin-form-grid">
         <label className="admin-field">
           <span>Customer <b aria-hidden="true">*</b></span>
-          <select name="customer_id" required defaultValue="">
+          <select name="customer_id" required defaultValue={initialValues?.customer_id ?? ""}>
             <option value="">Select customer</option>
             {customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}</option>)}
           </select>
         </label>
         <label className="admin-field">
           <span>Project <b aria-hidden="true">*</b></span>
-          <select name="project_id" required defaultValue="">
+          <select name="project_id" required defaultValue={initialValues?.project_id ?? ""}>
             <option value="">Select project</option>
             {projects.map((project) => <option key={project.id} value={project.id}>{project.name} · {project.code}</option>)}
           </select>
         </label>
         <label className="admin-field">
           <span>Sales Person <b aria-hidden="true">*</b></span>
-          <select name="sales_person" required defaultValue={salesPeople[0]?.id ?? ""}>
+          <select name="sales_person" required defaultValue={initialValues?.sales_person ?? salesPeople[0]?.id ?? ""}>
             {salesPeople.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
           </select>
         </label>
         <label className="admin-field">
           <span>Payment Terms <b aria-hidden="true">*</b></span>
-          <select name="payment_terms_id" required defaultValue="">
+          <select name="payment_terms_id" required defaultValue={initialValues?.payment_terms_id ?? ""}>
             <option value="">Select payment terms</option>
             {paymentTerms.map((term) => <option key={term.id} value={term.id}>{term.name}</option>)}
           </select>

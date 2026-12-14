@@ -2,7 +2,7 @@ import { FormFeedback, PageHeader, Pagination } from "@/components/admin-ui";
 import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { generateInvoice } from "@/app/dashboard/sales-transaction-actions";
-import { InvoiceForm } from "@/app/dashboard/invoice-list/invoice-form";
+import { InvoiceForm, type InvoiceFormItem } from "@/app/dashboard/invoice-list/invoice-form";
 import { getQuotationFormOptions } from "@/lib/sales-data";
 import Link from "next/link";
 
@@ -16,7 +16,9 @@ export default async function GenerateInvoicePage({
   const { user, profile } = await requireCompanyPageAccess("/dashboard/generate-invoice");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const params = await searchParams;
-  const invoiceOptions = params.new === "1" ? await getQuotationFormOptions(profile.company_id) : null;
+  const invoiceOptions = params.new === "1" || params.quotation_id
+    ? await getQuotationFormOptions(profile.company_id)
+    : null;
   const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const supabase = await createSupabaseServerClient();
   let request = supabase.from("sales_orders_available_for_invoice")
@@ -37,36 +39,36 @@ export default async function GenerateInvoicePage({
       .eq("company_id", profile.company_id)
       .maybeSingle()
     : { data: null, error: null };
-  const [customerResult, projectResult, existingInvoiceResult] = quotationResult.data
-    ? await Promise.all([
-      supabase.from("customers")
-        .select("customer_name, company_institution_name, state")
-        .eq("id", quotationResult.data.customer_id)
-        .eq("company_id", profile.company_id)
-        .maybeSingle(),
-      supabase.from("projects")
-        .select("name")
-        .eq("id", quotationResult.data.project_id)
-        .eq("company_id", profile.company_id)
-        .maybeSingle(),
-      supabase.from("invoices")
+  const quotationVersionResult = quotationResult.data
+    ? await supabase.from("quotation_versions")
+      .select("id, customer_id, project_id, sales_person, payment_terms_id")
+      .eq("quotation_id", quotationResult.data.id)
+      .eq("company_id", profile.company_id)
+      .order("version_number", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    : { data: null, error: null };
+  const quotationItemsResult = quotationVersionResult.data
+    ? await supabase.from("quotation_items")
+      .select("product_service_id, description, quantity, unit, rate, discount_type, discount_value, gst_percentage")
+      .eq("version_id", quotationVersionResult.data.id)
+      .eq("company_id", profile.company_id)
+      .order("created_at")
+    : { data: [], error: null };
+  const existingInvoiceResult = quotationResult.data
+    ? await supabase.from("invoices")
         .select("id, invoice_number")
         .eq("quotation_id", quotationResult.data.id)
         .eq("company_id", profile.company_id)
-        .maybeSingle(),
-    ])
-    : [
-      { data: null, error: null },
-      { data: null, error: null },
-      { data: null, error: null },
-    ];
+        .maybeSingle()
+    : { data: null, error: null };
   throwIfSupabaseError(quotationResult.error, "Quotation for invoice");
-  throwIfSupabaseError(customerResult.error, "Quotation customer for invoice");
-  throwIfSupabaseError(projectResult.error, "Quotation project for invoice");
+  throwIfSupabaseError(quotationVersionResult.error, "Quotation version for invoice");
+  throwIfSupabaseError(quotationItemsResult.error, "Quotation items for invoice");
   throwIfSupabaseError(existingInvoiceResult.error, "Existing quotation invoice lookup");
   const order = orders?.[0];
   const quotation = quotationResult.data;
-  const quoteCustomer = customerResult.data;
+  const quotationVersion = quotationVersionResult.data;
   const generationTarget = order
     ? {
       kind: "order" as const,
@@ -80,20 +82,17 @@ export default async function GenerateInvoicePage({
       orderValue: Number(order.order_value),
       advanceAmount: Number(order.advance_amount),
     }
-    : quotation && quoteCustomer
-      ? {
-        kind: "quotation" as const,
-        orderId: null,
-        quotationId: quotation.id,
-        orderNumber: "Created when invoice is generated",
-        quotationNumber: quotation.quotation_number,
-        customerName: quoteCustomer.company_institution_name || quoteCustomer.customer_name,
-        customerState: quoteCustomer.state,
-        projectName: projectResult.data?.name ?? "—",
-        orderValue: Number(quotation.grand_total),
-        advanceAmount: 0,
-      }
-      : null;
+    : null;
+  const initialQuotationItems: InvoiceFormItem[] = (quotationItemsResult.data ?? []).map((item) => ({
+    product_service_id: item.product_service_id ?? "",
+    description: item.description,
+    quantity: Number(item.quantity),
+    unit: item.unit,
+    rate: Number(item.rate),
+    discount_type: item.discount_type as InvoiceFormItem["discount_type"],
+    discount_value: Number(item.discount_value),
+    gst_percentage: Number(item.gst_percentage),
+  }));
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
   const today = new Date().toISOString().slice(0, 10);
@@ -106,7 +105,9 @@ export default async function GenerateInvoicePage({
         title={params.new === "1" ? "Add Invoice" : "Generate Invoice"}
         description={params.new === "1"
           ? "Create and issue an invoice directly, then collect payment from the invoice list."
-          : "Review order details, edit invoice dates and customer tax information, then generate the invoice."}
+          : params.quotation_id
+            ? "Review quotation details and edit the prefilled invoice information before saving."
+            : "Review order details, edit invoice dates and customer tax information, then generate the invoice."}
         action={{ href: "/dashboard/invoice-list", label: "Invoice List" }}
       />
       <FormFeedback error={params.error} saved={params.saved} />
@@ -125,6 +126,34 @@ export default async function GenerateInvoicePage({
             error={params.error}
           />
         </section>
+      ) : params.quotation_id && invoiceOptions && quotation && quotationVersion && !existingInvoiceResult.data ? (
+        <section className="admin-panel">
+          <div className="invoice-order-summary">
+            <p><strong>{quotation.quotation_number}</strong> · {quotation.status}</p>
+            <p>Customer, project, salesperson, payment terms, and invoice items are prefilled from this quotation. You can edit invoice details before saving.</p>
+          </div>
+          <InvoiceForm
+            customers={invoiceOptions.customers}
+            projects={invoiceOptions.projects}
+            products={invoiceOptions.products}
+            paymentTerms={invoiceOptions.paymentTerms}
+            salesPeople={profile.role === "company_admin"
+              ? invoiceOptions.employees
+              : invoiceOptions.employees.filter((employee) => employee.id === user.id)}
+            today={today}
+            defaultDueDate={defaultDueDate.toISOString().slice(0, 10)}
+            initialValues={{
+              customer_id: quotationVersion.customer_id,
+              project_id: quotationVersion.project_id,
+              sales_person: quotationVersion.sales_person,
+              payment_terms_id: quotationVersion.payment_terms_id,
+            }}
+            initialItems={initialQuotationItems}
+            quotationId={quotation.id}
+            quotationVersionId={quotationVersion.id}
+            error={params.error}
+          />
+        </section>
       ) : (
       <>
       {params.quotation_id && existingInvoiceResult.data && (
@@ -135,18 +164,21 @@ export default async function GenerateInvoicePage({
           </Link>
         </p>
       )}
-      {(params.order_id || params.quotation_id) && !generationTarget && !existingInvoiceResult.data && (
+      {params.quotation_id && !existingInvoiceResult.data && (!quotation || !quotationVersion || !initialQuotationItems.length) && (
         <p className="admin-feedback admin-feedback-error">
-          {params.quotation_id
-            ? "This quotation was not found in your company or has no customer details."
-            : "This order is unavailable for invoicing. It may already have an invoice or may not belong to your company."}
+          The quotation or its saved version/items could not be loaded from your company.
+        </p>
+      )}
+      {params.order_id && !generationTarget && (
+        <p className="admin-feedback admin-feedback-error">
+          This order is unavailable for invoicing. It may already have an invoice or may not belong to your company.
         </p>
       )}
       <section className="admin-panel">
-        {(params.order_id || params.quotation_id) && generationTarget && !existingInvoiceResult.data ? (
+        {params.order_id && generationTarget ? (
           <div className="invoice-generation-layout">
             <section className="invoice-generation-order">
-              <h2>{generationTarget.kind === "order" ? "Confirmed Order" : "Quotation"}</h2>
+              <h2>Confirmed Order</h2>
               <dl className="invoice-order-summary">
                 <div><dt>Order</dt><dd>{generationTarget.orderNumber}</dd></div>
                 <div><dt>Quotation</dt><dd>{generationTarget.quotationNumber}</dd></div>
@@ -156,16 +188,9 @@ export default async function GenerateInvoicePage({
                 <div><dt>Order Value</dt><dd>INR {generationTarget.orderValue.toFixed(2)}</dd></div>
                 <div><dt>Advance</dt><dd>INR {generationTarget.advanceAmount.toFixed(2)}</dd></div>
               </dl>
-              {generationTarget.kind === "quotation" && (
-                <p className="admin-feedback">
-                  Generating this invoice will accept the quotation and create its sales order.
-                </p>
-              )}
             </section>
             <form className="admin-form" action={generateInvoice}>
-              {generationTarget.kind === "order"
-                ? <input type="hidden" name="sales_order_id" value={generationTarget.orderId} />
-                : <input type="hidden" name="quotation_id" value={generationTarget.quotationId} />}
+              <input type="hidden" name="sales_order_id" value={generationTarget.orderId} />
               <h2>Invoice Details</h2>
               <div className="admin-form-grid">
                 <label className="admin-field">
@@ -194,7 +219,7 @@ export default async function GenerateInvoicePage({
               </div>
             </form>
           </div>
-        ) : !(params.order_id || params.quotation_id) ? (
+        ) : !params.order_id && !params.quotation_id ? (
         <>
         <div className="admin-form-actions">
           <Link className="secondary-button" href="/dashboard/quotation">Choose a Quotation to Invoice</Link>
