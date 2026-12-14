@@ -71,7 +71,8 @@ export async function saveQuotation(formData: FormData) {
   const savedMessage = payload.status === "Accepted"
     ? "Quotation saved as Accepted; its confirmed order is available in Confirmed Orders."
     : id ? "Quotation revision saved." : "Quotation created.";
-  redirect(feedbackPath(`${QUOTATION_ROUTE}/${quotationId}`, "saved", savedMessage));
+  const destination = id ? `${QUOTATION_ROUTE}/${quotationId}` : QUOTATION_ROUTE;
+  redirect(feedbackPath(destination, "saved", savedMessage));
 }
 
 export async function createQuotationPdfUpload(versionId: string) {
