@@ -67,6 +67,9 @@ export async function generateInvoice(formData: FormData) {
   const { profile } = await requireCompanyPageAccess("/dashboard/generate-invoice");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const salesOrderId = value(formData, "sales_order_id");
+  const route = salesOrderId
+    ? `/dashboard/generate-invoice?order_id=${encodeURIComponent(salesOrderId)}`
+    : "/dashboard/generate-invoice";
   const customerGstin = value(formData, "customer_gstin").toUpperCase();
   const initialStatus = value(formData, "invoice_status");
   let invoiceDate: string | null;
@@ -75,13 +78,13 @@ export async function generateInvoice(formData: FormData) {
     invoiceDate = parseDate(value(formData, "invoice_date"), "invoice date", true);
     dueDate = parseDate(value(formData, "due_date"), "due date", true);
   } catch (error) {
-    redirect(feedbackPath("/dashboard/generate-invoice", "error", error instanceof Error ? error.message : "Check the invoice details."));
+    redirect(feedbackPath(route, "error", error instanceof Error ? error.message : "Check the invoice details."));
   }
   if (!salesOrderId || !invoiceDate || !dueDate || !["Draft", "Issued"].includes(initialStatus)) {
-    redirect(feedbackPath("/dashboard/generate-invoice", "error", "Select an order, invoice dates, and a valid initial status."));
+    redirect(feedbackPath(route, "error", "Select an order, invoice dates, and a valid initial status."));
   }
   if (customerGstin && !/^[A-Z0-9]{15}$/.test(customerGstin)) {
-    redirect(feedbackPath("/dashboard/generate-invoice", "error", "Customer GSTIN must be 15 letters or numbers."));
+    redirect(feedbackPath(route, "error", "Customer GSTIN must be 15 letters or numbers."));
   }
 
   const supabase = await createSupabaseServerClient();
@@ -94,7 +97,7 @@ export async function generateInvoice(formData: FormData) {
   });
   if (error) {
     console.error("SmartERP invoice generation failed", { code: error.code, message: error.message });
-    redirect(feedbackPath("/dashboard/generate-invoice", "error", error.message));
+    redirect(feedbackPath(route, "error", error.message));
   }
   if (typeof invoiceId !== "string") throw new Error("Invoice generation did not return its record ID.");
 

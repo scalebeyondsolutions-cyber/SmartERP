@@ -1,4 +1,4 @@
-export const INVOICE_PAYMENT_MODES = ["Cash", "UPI", "Bank Transfer", "Cheque"] as const;
+export const INVOICE_PAYMENT_MODES = ["Cash", "Card", "UPI", "NEFT", "Others"] as const;
 
 export function getInvoiceDisplayStatus(
   invoice: { status: string; due_date: string; paid_amount: number | string; balance_amount: number | string },

@@ -65,13 +65,13 @@ export default async function PaymentCollectionPage({
                   <td>
                     <form className="invoice-payment-form" action={recordInvoicePayment}>
                       <input type="hidden" name="invoice_id" value={invoice.id} />
-                      <label className="admin-field"><span>Payment Date</span><input name="payment_date" type="date" max={today} required defaultValue={today} /></label>
-                      <label className="admin-field"><span>Amount (INR)</span><input name="payment_amount" type="number" min="0.01" max={Number(invoice.balance_amount)} step="0.01" required defaultValue={Number(invoice.balance_amount).toFixed(2)} /></label>
                       <label className="admin-field"><span>Payment Mode</span>
                         <select name="payment_mode" required defaultValue={INVOICE_PAYMENT_MODES[0]}>
                           {INVOICE_PAYMENT_MODES.map((mode) => <option key={mode}>{mode}</option>)}
                         </select>
                       </label>
+                      <label className="admin-field"><span>Amount (INR)</span><input name="payment_amount" type="number" min="0.01" max={Number(invoice.balance_amount)} step="0.01" required defaultValue={Number(invoice.balance_amount).toFixed(2)} /></label>
+                      <label className="admin-field"><span>Payment Date</span><input name="payment_date" type="date" max={today} required defaultValue={today} /></label>
                       <label className="admin-field"><span>Received By</span>
                         <select name="received_by" required defaultValue={defaultReceivedBy}>
                           {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}

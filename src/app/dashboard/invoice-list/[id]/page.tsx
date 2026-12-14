@@ -6,13 +6,14 @@ import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth
 import { getInvoiceDisplayStatus } from "@/lib/invoice-options";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { issueInvoice } from "@/app/dashboard/sales-transaction-actions";
+import { PrintInvoiceButton } from "@/app/dashboard/invoice-list/print-invoice-button";
 
 export default async function InvoiceDetailsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; print?: string }>;
 }) {
   const { id } = await params;
   const { profile } = await requireCompanyPageAccess("/dashboard/invoice-list");
@@ -63,6 +64,7 @@ export default async function InvoiceDetailsPage({
         action={headerAction}
       />
       <FormFeedback error={query.error} saved={query.saved} />
+      <div className="invoice-print-document">
       <section className="admin-panel">
         <div className="admin-form-grid">
           <label className="admin-field"><span>Invoice ID</span><input readOnly value={crmRecordNumber("INV", invoice.id)} /></label>
@@ -113,6 +115,7 @@ export default async function InvoiceDetailsPage({
           <p className="invoice-status-row"><span>Invoice Status</span><strong>{status}</strong></p>
         </div>
       </section>
+      </div>
       <section className="admin-panel">
         <h2>Payment History</h2>
         <div className="admin-table-wrap">
@@ -132,6 +135,7 @@ export default async function InvoiceDetailsPage({
           </table>
         </div>
         <div className="admin-form-actions">
+          <PrintInvoiceButton autoPrint={query.print === "1"} />
           {invoice.status === "Draft" && (
             <form action={issueInvoice}>
               <input type="hidden" name="invoice_id" value={invoice.id} />

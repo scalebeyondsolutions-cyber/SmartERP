@@ -2,7 +2,6 @@ import Link from "next/link";
 import { FormFeedback, PageHeader, Pagination } from "@/components/admin-ui";
 import { crmRecordNumber } from "@/lib/crm-options";
 import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
-import { getInvoiceDisplayStatus } from "@/lib/invoice-options";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 25;
@@ -30,8 +29,6 @@ export default async function InvoiceListPage({
   throwIfSupabaseError(error, "Invoice list");
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
-  const today = new Date().toISOString().slice(0, 10);
-
   return (
     <div className="dashboard-content">
       <PageHeader
@@ -49,7 +46,7 @@ export default async function InvoiceListPage({
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
-              <tr><th>Invoice ID</th><th>Invoice Number</th><th>Order</th><th>Customer</th><th>Invoice Date</th><th>Due Date</th><th>Grand Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>View</th></tr>
+              <tr><th>Invoice ID</th><th>Invoice Number</th><th>Order</th><th>Customer</th><th>Invoice Date</th><th>Due Date</th><th>Grand Total</th><th>Paid</th><th>Balance</th><th>Payment</th><th>Print</th><th>View</th></tr>
             </thead>
             <tbody>
               {(invoices ?? []).map((invoice) => (
@@ -63,11 +60,18 @@ export default async function InvoiceListPage({
                   <td>INR {Number(invoice.grand_total).toFixed(2)}</td>
                   <td>INR {Number(invoice.paid_amount).toFixed(2)}</td>
                   <td>INR {Number(invoice.balance_amount).toFixed(2)}</td>
-                  <td><span className="status-pill">{getInvoiceDisplayStatus(invoice, today)}</span></td>
-                  <td><Link className="table-action" href={`/dashboard/invoice-list/${invoice.id}`}>Manage</Link></td>
+                  <td>
+                    {invoice.status === "Draft"
+                      ? <span className="table-action" title="Issue the invoice before collecting payment">Issue first</span>
+                      : invoice.balance_amount > 0
+                        ? <Link className="table-action" href={`/dashboard/payment-collection?invoice_id=${invoice.id}`}>Payment</Link>
+                        : <span className="table-action">Paid</span>}
+                  </td>
+                  <td><Link className="table-action" href={`/dashboard/invoice-list/${invoice.id}?print=1`}>Print</Link></td>
+                  <td><Link className="table-action" href={`/dashboard/invoice-list/${invoice.id}`}>View</Link></td>
                 </tr>
               ))}
-              {!invoices?.length && <tr><td className="admin-empty-cell" colSpan={11}>No invoices found.</td></tr>}
+              {!invoices?.length && <tr><td className="admin-empty-cell" colSpan={12}>No invoices found.</td></tr>}
             </tbody>
           </table>
         </div>

@@ -71,7 +71,7 @@ export default async function QuotationsPage({
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
-              <tr><th>Quotation ID</th><th>Quotation No.</th><th>Customer</th><th>Project</th><th>Sales Person</th><th>Date</th><th>Valid Until</th><th>Total</th><th>Status</th><th>Edit</th></tr>
+              <tr><th>Quotation ID</th><th>Quotation No.</th><th>Customer</th><th>Project</th><th>Sales Person</th><th>Date</th><th>Valid Until</th><th>Total</th><th>Status</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {(quotations ?? []).map((quotation) => (
@@ -85,7 +85,10 @@ export default async function QuotationsPage({
                   <td>{quotation.valid_until}</td>
                   <td>INR {Number(quotation.grand_total).toFixed(2)}</td>
                   <td><span className="status-pill">{quotation.status}</span></td>
-                  <td><Link className="table-action" href={`/dashboard/quotation/${quotation.id}`}>Manage</Link></td>
+                  <td className="admin-table-actions">
+                    <Link className="table-action" href={`/dashboard/quotation/${quotation.id}`}>Manage</Link>
+                    <Link className="table-action" href={`/dashboard/generate-invoice?quotation_id=${quotation.id}`}>Generate as Invoice</Link>
+                  </td>
                 </tr>
               ))}
               {!quotations?.length && <tr><td className="admin-empty-cell" colSpan={10}>No quotations found.</td></tr>}

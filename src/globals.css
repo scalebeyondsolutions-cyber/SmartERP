@@ -1673,3 +1673,79 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+.admin-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.invoice-generation-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.8fr) minmax(320px, 1.2fr);
+  gap: 28px;
+}
+
+.invoice-generation-order h2,
+.invoice-generation-layout h2 {
+  margin: 0 0 18px;
+}
+
+.invoice-order-summary {
+  margin: 0;
+}
+
+.invoice-order-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.invoice-order-summary dt {
+  color: var(--muted);
+}
+
+.invoice-order-summary dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .invoice-generation-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .invoice-print-document,
+  .invoice-print-document * {
+    visibility: visible !important;
+  }
+
+  .invoice-print-document {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    background: #fff;
+  }
+
+  .invoice-print-document .admin-panel {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

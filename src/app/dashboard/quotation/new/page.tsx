@@ -6,7 +6,7 @@ import { getQuotationFormOptions } from "@/lib/sales-data";
 export default async function NewQuotationPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; lead_id?: string }>;
 }) {
   const { user, profile } = await requireCompanyPageAccess("/dashboard/quotation");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
@@ -17,6 +17,8 @@ export default async function NewQuotationPage({
   const salesPeople = profile.role === "company_admin"
     ? options.employees
     : options.employees.filter((employee) => employee.id === user.id);
+  const selectedLead = options.leads.find((lead) => lead.id === query.lead_id);
+  const selectedOpportunity = options.opportunities.find((opportunity) => opportunity.lead_id === selectedLead?.id);
   const today = new Date().toISOString().slice(0, 10);
   const validUntil = new Date(`${today}T00:00:00.000Z`);
   validUntil.setUTCDate(validUntil.getUTCDate() + 30);
@@ -30,6 +32,10 @@ export default async function NewQuotationPage({
           valid_until: validUntil.toISOString().slice(0, 10),
           status: "Draft",
           sales_person: salesPeople[0]?.id,
+          lead_id: selectedLead?.id,
+          opportunity_id: selectedOpportunity?.id,
+          customer_id: selectedLead?.customer_id,
+          project_id: selectedLead?.project_id,
         }}
         customers={options.customers}
         projects={options.projects}

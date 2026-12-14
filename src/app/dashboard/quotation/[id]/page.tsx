@@ -103,6 +103,13 @@ export default async function QuotationDetailsPage({
         action={{ href: "/dashboard/quotation-history", label: "Quotation History" }}
       />
       <FormFeedback error={search.error} saved={search.saved} />
+      {quotation.lead_id && (
+        <div className="admin-form-actions">
+          <Link className="secondary-button" href={`/dashboard/quotation/new?lead_id=${quotation.lead_id}`}>
+            Create Another Quotation for This Lead
+          </Link>
+        </div>
+      )}
       {isHistoricalVersion && (
         <div className="admin-form-actions">
           <Link className="secondary-button" href={`/dashboard/quotation/${quotation.id}`}>Return to latest version</Link>
