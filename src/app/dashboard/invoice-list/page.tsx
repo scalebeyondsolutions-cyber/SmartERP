@@ -34,7 +34,7 @@ export default async function InvoiceListPage({
       <PageHeader
         title="Invoice List"
         description="Review invoices, balances, and payment status."
-        action={{ href: "/dashboard/generate-invoice", label: "Generate Invoice" }}
+        action={{ href: "/dashboard/generate-invoice?new=1", label: "Add Invoice" }}
       />
       <FormFeedback error={params.error} saved={params.saved} />
       <section className="admin-panel">
@@ -53,7 +53,7 @@ export default async function InvoiceListPage({
                 <tr key={invoice.id}>
                   <td>{crmRecordNumber("INV", invoice.id)}</td>
                   <td>{invoice.invoice_number}</td>
-                  <td>{invoice.sales_order_number}</td>
+                  <td>{invoice.sales_order_number ?? "—"}</td>
                   <td>{invoice.customer_name}</td>
                   <td>{invoice.invoice_date}</td>
                   <td>{invoice.due_date}</td>

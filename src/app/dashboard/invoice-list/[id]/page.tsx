@@ -69,8 +69,8 @@ export default async function InvoiceDetailsPage({
         <div className="admin-form-grid">
           <label className="admin-field"><span>Invoice ID</span><input readOnly value={crmRecordNumber("INV", invoice.id)} /></label>
           <label className="admin-field"><span>Invoice Number</span><input readOnly value={invoice.invoice_number} /></label>
-          <label className="admin-field"><span>Order ID</span><input readOnly value={invoice.sales_order_number} /></label>
-          <label className="admin-field"><span>Quotation ID</span><input readOnly value={invoice.quotation_number} /></label>
+          <label className="admin-field"><span>Order ID</span><input readOnly value={invoice.sales_order_number ?? "—"} /></label>
+          <label className="admin-field"><span>Quotation ID</span><input readOnly value={invoice.quotation_number ?? "—"} /></label>
           <label className="admin-field"><span>Customer ID</span><input readOnly value={invoice.customer_id} /></label>
           <label className="admin-field"><span>Customer</span><input readOnly value={invoice.customer_name} /></label>
           <label className="admin-field"><span>Customer GSTIN</span><input readOnly value={invoice.customer_gstin ?? "—"} /></label>

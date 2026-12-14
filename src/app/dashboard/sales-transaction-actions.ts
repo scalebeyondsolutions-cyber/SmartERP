@@ -125,6 +125,46 @@ export async function generateInvoice(formData: FormData) {
   redirect(feedbackPath("/dashboard/invoice-list", "saved", "Invoice generated."));
 }
 
+export async function createDirectInvoice(formData: FormData) {
+  const { profile } = await requireCompanyPageAccess("/dashboard/generate-invoice");
+  if (!profile.company_id) throw new Error("Your company profile is incomplete.");
+  const route = "/dashboard/generate-invoice?new=1";
+  let items: unknown;
+  try {
+    items = JSON.parse(value(formData, "items_json"));
+  } catch {
+    redirect(feedbackPath(route, "error", "Invoice items could not be read."));
+  }
+  if (!Array.isArray(items) || items.length < 1 || items.length > 100) {
+    redirect(feedbackPath(route, "error", "Add between 1 and 100 invoice items."));
+  }
+
+  const payload = {
+    customer_id: value(formData, "customer_id"),
+    project_id: value(formData, "project_id"),
+    sales_person: value(formData, "sales_person"),
+    payment_terms_id: value(formData, "payment_terms_id"),
+    invoice_date: value(formData, "invoice_date"),
+    due_date: value(formData, "due_date"),
+    customer_gstin: value(formData, "customer_gstin").toUpperCase(),
+    items,
+  };
+  const supabase = await createSupabaseServerClient();
+  const { data: invoiceId, error } = await supabase.rpc("create_direct_invoice", { payload });
+  if (error) {
+    console.error("SmartERP direct invoice creation failed", { code: error.code, message: error.message });
+    redirect(feedbackPath(route, "error", error.message));
+  }
+  if (typeof invoiceId !== "string") {
+    throw new Error("Direct invoice creation did not return its record ID.");
+  }
+
+  revalidatePath("/dashboard/invoice-list");
+  revalidatePath("/dashboard/payment-collection");
+  revalidatePath("/dashboard/outstanding-payments");
+  redirect(feedbackPath("/dashboard/invoice-list", "saved", "Invoice created and issued."));
+}
+
 export async function issueInvoice(formData: FormData) {
   const { profile } = await requireCompanyPageAccess("/dashboard/invoice-list");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");

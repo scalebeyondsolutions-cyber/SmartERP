@@ -2,6 +2,8 @@ import { FormFeedback, PageHeader, Pagination } from "@/components/admin-ui";
 import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { generateInvoice } from "@/app/dashboard/sales-transaction-actions";
+import { InvoiceForm } from "@/app/dashboard/invoice-list/invoice-form";
+import { getQuotationFormOptions } from "@/lib/sales-data";
 import Link from "next/link";
 
 const PAGE_SIZE = 25;
@@ -9,11 +11,12 @@ const PAGE_SIZE = 25;
 export default async function GenerateInvoicePage({
   searchParams,
 }: {
-  searchParams: Promise<{ order_id?: string; quotation_id?: string; page?: string; saved?: string; error?: string }>;
+  searchParams: Promise<{ new?: string; order_id?: string; quotation_id?: string; page?: string; saved?: string; error?: string }>;
 }) {
-  const { profile } = await requireCompanyPageAccess("/dashboard/generate-invoice");
+  const { user, profile } = await requireCompanyPageAccess("/dashboard/generate-invoice");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const params = await searchParams;
+  const invoiceOptions = params.new === "1" ? await getQuotationFormOptions(profile.company_id) : null;
   const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const supabase = await createSupabaseServerClient();
   let request = supabase.from("sales_orders_available_for_invoice")
@@ -100,11 +103,30 @@ export default async function GenerateInvoicePage({
   return (
     <div className="dashboard-content">
       <PageHeader
-        title="Generate Invoice"
-        description="Review order details, edit invoice dates and customer tax information, then generate the invoice."
+        title={params.new === "1" ? "Add Invoice" : "Generate Invoice"}
+        description={params.new === "1"
+          ? "Create and issue an invoice directly, then collect payment from the invoice list."
+          : "Review order details, edit invoice dates and customer tax information, then generate the invoice."}
         action={{ href: "/dashboard/invoice-list", label: "Invoice List" }}
       />
       <FormFeedback error={params.error} saved={params.saved} />
+      {params.new === "1" && invoiceOptions ? (
+        <section className="admin-panel">
+          <InvoiceForm
+            customers={invoiceOptions.customers}
+            projects={invoiceOptions.projects}
+            products={invoiceOptions.products}
+            paymentTerms={invoiceOptions.paymentTerms}
+            salesPeople={profile.role === "company_admin"
+              ? invoiceOptions.employees
+              : invoiceOptions.employees.filter((employee) => employee.id === user.id)}
+            today={today}
+            defaultDueDate={defaultDueDate.toISOString().slice(0, 10)}
+            error={params.error}
+          />
+        </section>
+      ) : (
+      <>
       {params.quotation_id && existingInvoiceResult.data && (
         <p className="admin-feedback">
           This quotation already has an invoice.{" "}
@@ -203,6 +225,8 @@ export default async function GenerateInvoicePage({
         ) : null}
         {!params.order_id && !params.quotation_id && <Pagination page={page} pageCount={pageCount} query="" path="/dashboard/generate-invoice" />}
       </section>
+      </>
+      )}
     </div>
   );
 }
