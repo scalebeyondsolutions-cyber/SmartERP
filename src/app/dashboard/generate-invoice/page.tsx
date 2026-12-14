@@ -27,6 +27,70 @@ export default async function GenerateInvoicePage({
     ? await request.limit(1)
     : await request.range((requestedPage - 1) * PAGE_SIZE, requestedPage * PAGE_SIZE - 1);
   throwIfSupabaseError(error, "Orders available for invoicing");
+  const quotationResult = params.quotation_id
+    ? await supabase.from("quotations")
+      .select("id, quotation_number, quotation_date, customer_id, project_id, grand_total, status")
+      .eq("id", params.quotation_id)
+      .eq("company_id", profile.company_id)
+      .maybeSingle()
+    : { data: null, error: null };
+  const [customerResult, projectResult, existingInvoiceResult] = quotationResult.data
+    ? await Promise.all([
+      supabase.from("customers")
+        .select("customer_name, company_institution_name, state")
+        .eq("id", quotationResult.data.customer_id)
+        .eq("company_id", profile.company_id)
+        .maybeSingle(),
+      supabase.from("projects")
+        .select("name")
+        .eq("id", quotationResult.data.project_id)
+        .eq("company_id", profile.company_id)
+        .maybeSingle(),
+      supabase.from("invoices")
+        .select("id, invoice_number")
+        .eq("quotation_id", quotationResult.data.id)
+        .eq("company_id", profile.company_id)
+        .maybeSingle(),
+    ])
+    : [
+      { data: null, error: null },
+      { data: null, error: null },
+      { data: null, error: null },
+    ];
+  throwIfSupabaseError(quotationResult.error, "Quotation for invoice");
+  throwIfSupabaseError(customerResult.error, "Quotation customer for invoice");
+  throwIfSupabaseError(projectResult.error, "Quotation project for invoice");
+  throwIfSupabaseError(existingInvoiceResult.error, "Existing quotation invoice lookup");
+  const order = orders?.[0];
+  const quotation = quotationResult.data;
+  const quoteCustomer = customerResult.data;
+  const generationTarget = order
+    ? {
+      kind: "order" as const,
+      orderId: order.id,
+      quotationId: null,
+      orderNumber: order.order_number,
+      quotationNumber: order.quotation_number,
+      customerName: order.customer_name,
+      customerState: order.customer_state,
+      projectName: order.project_name,
+      orderValue: Number(order.order_value),
+      advanceAmount: Number(order.advance_amount),
+    }
+    : quotation && quoteCustomer
+      ? {
+        kind: "quotation" as const,
+        orderId: null,
+        quotationId: quotation.id,
+        orderNumber: "Created when invoice is generated",
+        quotationNumber: quotation.quotation_number,
+        customerName: quoteCustomer.company_institution_name || quoteCustomer.customer_name,
+        customerState: quoteCustomer.state,
+        projectName: projectResult.data?.name ?? "—",
+        orderValue: Number(quotation.grand_total),
+        advanceAmount: 0,
+      }
+      : null;
   const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
   const today = new Date().toISOString().slice(0, 10);
@@ -41,30 +105,45 @@ export default async function GenerateInvoicePage({
         action={{ href: "/dashboard/invoice-list", label: "Invoice List" }}
       />
       <FormFeedback error={params.error} saved={params.saved} />
-      {(params.order_id || params.quotation_id) && !orders?.length && (
+      {params.quotation_id && existingInvoiceResult.data && (
+        <p className="admin-feedback">
+          This quotation already has an invoice.{" "}
+          <Link className="table-action" href={`/dashboard/invoice-list/${existingInvoiceResult.data.id}`}>
+            View {existingInvoiceResult.data.invoice_number}
+          </Link>
+        </p>
+      )}
+      {(params.order_id || params.quotation_id) && !generationTarget && !existingInvoiceResult.data && (
         <p className="admin-feedback admin-feedback-error">
           {params.quotation_id
-            ? "This quotation must be accepted and have an uninvoiced confirmed order before an invoice can be generated."
+            ? "This quotation was not found in your company or has no customer details."
             : "This order is unavailable for invoicing. It may already have an invoice or may not belong to your company."}
         </p>
       )}
       <section className="admin-panel">
-        {(params.order_id || params.quotation_id) && orders?.[0] ? (
+        {(params.order_id || params.quotation_id) && generationTarget && !existingInvoiceResult.data ? (
           <div className="invoice-generation-layout">
             <section className="invoice-generation-order">
-              <h2>Confirmed Order</h2>
+              <h2>{generationTarget.kind === "order" ? "Confirmed Order" : "Quotation"}</h2>
               <dl className="invoice-order-summary">
-                <div><dt>Order</dt><dd>{orders[0].order_number}</dd></div>
-                <div><dt>Quotation</dt><dd>{orders[0].quotation_number}</dd></div>
-                <div><dt>Customer</dt><dd>{orders[0].customer_name}</dd></div>
-                <div><dt>Customer State</dt><dd>{orders[0].customer_state}</dd></div>
-                <div><dt>Project</dt><dd>{orders[0].project_name}</dd></div>
-                <div><dt>Order Value</dt><dd>INR {Number(orders[0].order_value).toFixed(2)}</dd></div>
-                <div><dt>Advance</dt><dd>INR {Number(orders[0].advance_amount).toFixed(2)}</dd></div>
+                <div><dt>Order</dt><dd>{generationTarget.orderNumber}</dd></div>
+                <div><dt>Quotation</dt><dd>{generationTarget.quotationNumber}</dd></div>
+                <div><dt>Customer</dt><dd>{generationTarget.customerName}</dd></div>
+                <div><dt>Customer State</dt><dd>{generationTarget.customerState}</dd></div>
+                <div><dt>Project</dt><dd>{generationTarget.projectName}</dd></div>
+                <div><dt>Order Value</dt><dd>INR {generationTarget.orderValue.toFixed(2)}</dd></div>
+                <div><dt>Advance</dt><dd>INR {generationTarget.advanceAmount.toFixed(2)}</dd></div>
               </dl>
+              {generationTarget.kind === "quotation" && (
+                <p className="admin-feedback">
+                  Generating this invoice will accept the quotation and create its sales order.
+                </p>
+              )}
             </section>
             <form className="admin-form" action={generateInvoice}>
-              <input type="hidden" name="sales_order_id" value={orders[0].id} />
+              {generationTarget.kind === "order"
+                ? <input type="hidden" name="sales_order_id" value={generationTarget.orderId} />
+                : <input type="hidden" name="quotation_id" value={generationTarget.quotationId} />}
               <h2>Invoice Details</h2>
               <div className="admin-form-grid">
                 <label className="admin-field">
@@ -94,6 +173,10 @@ export default async function GenerateInvoicePage({
             </form>
           </div>
         ) : !(params.order_id || params.quotation_id) ? (
+        <>
+        <div className="admin-form-actions">
+          <Link className="secondary-button" href="/dashboard/quotation">Choose a Quotation to Invoice</Link>
+        </div>
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
@@ -116,6 +199,7 @@ export default async function GenerateInvoicePage({
             </tbody>
           </table>
         </div>
+        </>
         ) : null}
         {!params.order_id && !params.quotation_id && <Pagination page={page} pageCount={pageCount} query="" path="/dashboard/generate-invoice" />}
       </section>

@@ -66,9 +66,12 @@ export async function updateSalesOrder(formData: FormData) {
 export async function generateInvoice(formData: FormData) {
   const { profile } = await requireCompanyPageAccess("/dashboard/generate-invoice");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
-  const salesOrderId = value(formData, "sales_order_id");
-  const route = salesOrderId
-    ? `/dashboard/generate-invoice?order_id=${encodeURIComponent(salesOrderId)}`
+  const requestedOrderId = value(formData, "sales_order_id");
+  const quotationId = value(formData, "quotation_id");
+  const route = quotationId
+    ? `/dashboard/generate-invoice?quotation_id=${encodeURIComponent(quotationId)}`
+    : requestedOrderId
+      ? `/dashboard/generate-invoice?order_id=${encodeURIComponent(requestedOrderId)}`
     : "/dashboard/generate-invoice";
   const customerGstin = value(formData, "customer_gstin").toUpperCase();
   const initialStatus = value(formData, "invoice_status");
@@ -80,7 +83,7 @@ export async function generateInvoice(formData: FormData) {
   } catch (error) {
     redirect(feedbackPath(route, "error", error instanceof Error ? error.message : "Check the invoice details."));
   }
-  if (!salesOrderId || !invoiceDate || !dueDate || !["Draft", "Issued"].includes(initialStatus)) {
+  if ((!requestedOrderId && !quotationId) || !invoiceDate || !dueDate || !["Draft", "Issued"].includes(initialStatus)) {
     redirect(feedbackPath(route, "error", "Select an order, invoice dates, and a valid initial status."));
   }
   if (customerGstin && !/^[A-Z0-9]{15}$/.test(customerGstin)) {
@@ -88,6 +91,20 @@ export async function generateInvoice(formData: FormData) {
   }
 
   const supabase = await createSupabaseServerClient();
+  let salesOrderId = requestedOrderId;
+  if (quotationId) {
+    const { data: preparedOrderId, error: prepareError } = await supabase.rpc("prepare_quotation_for_invoice", {
+      selected_quotation_id: quotationId,
+    });
+    if (prepareError) {
+      console.error("SmartERP quotation invoice preparation failed", { code: prepareError.code, message: prepareError.message });
+      redirect(feedbackPath(route, "error", prepareError.message));
+    }
+    if (typeof preparedOrderId !== "string") {
+      throw new Error("Quotation invoice preparation did not return its order ID.");
+    }
+    salesOrderId = preparedOrderId;
+  }
   const { data: invoiceId, error } = await supabase.rpc("generate_invoice", {
     selected_sales_order_id: salesOrderId,
     selected_invoice_date: invoiceDate,
