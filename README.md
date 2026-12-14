@@ -17,6 +17,11 @@ SmartERP is a multi-tenant ERP starter with a Next.js web app, Supabase authenti
 
 5. Run `npm run dev`, then open `http://localhost:3000`.
 
+Server-side employee administration and telecalling saves also require
+`SUPABASE_SERVICE_ROLE_KEY` in the local server environment and Vercel project
+environment. Keep this key server-only; never use a `NEXT_PUBLIC_` name or add
+it to the mobile app.
+
 The profile backfill is safe to run more than once. If the dashboard still reports a profile query error, check the Next.js server terminal for the Supabase error code and details; `42P01`/`PGRST205` indicate that the profiles table is missing or not exposed to the API, while `42501` indicates a database permission/RLS issue.
 
 The login uses Supabase Auth email and password. No default credentials are seeded or embedded in the app. Create company-admin accounts through a trusted server-side provisioning flow when the company-management pages are implemented; never expose a Supabase service-role key in the browser or commit it to source control.

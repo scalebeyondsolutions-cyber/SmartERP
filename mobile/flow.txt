@@ -149,16 +149,19 @@ Supabase project.
 
 Call/follow-up recording authorization
   The existing web flow records a telecalling follow-up, not an audio file.
-  Its database function requires:
+  The server action and database function verify:
     - An authenticated company user (company_admin or member)
     - Today's Follow-ups assigned to that user's role
   Check Dashboard > System Settings > Roles > the user's role. Under the
   Telecalling & Follow-up module, enable Today's Follow-ups. The selected lead
   must belong to the same company, but does not have to be assigned to the
   caller. The selected telecaller must belong to the same company, and the form
-  needs a lead, date,
-  time, and valid follow-up/contact/response/status values. No quotation or
-  sales-opportunity workflow is required before recording a follow-up.
+  needs a lead, date, time, and valid follow-up/contact/response/status values.
+  No quotation or sales-opportunity workflow is required before recording a
+  follow-up.
+  The Vercel server environment must also have SUPABASE_SERVICE_ROLE_KEY for
+  the protected server-side save procedure; never expose it to the browser or
+  mobile app.
 
 The current database schema stores call interaction fields and notes in
 telecalling_followups. It does not store audio recordings. Adding audio capture

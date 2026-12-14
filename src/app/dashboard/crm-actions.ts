@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   CUSTOMER_SOURCES,
   CUSTOMER_STATUSES,
@@ -376,8 +377,18 @@ export async function recordTelecallingFollowUp(formData: FormData) {
     const message = error instanceof Error ? error.message : "Check the follow-up details.";
     redirect(routeWithMessage(route, "error", message));
   }
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("record_telecalling_follow_up", { payload });
+  let db: ReturnType<typeof createSupabaseAdminClient>;
+  try {
+    db = createSupabaseAdminClient();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Secure follow-up saving is not configured.";
+    redirect(routeWithMessage(route, "error", message));
+  }
+  const { error } = await db.rpc("record_telecalling_follow_up_for_user", {
+    payload,
+    requested_user_id: user.id,
+    requested_company_id: profile.company_id,
+  });
   if (error) {
     console.error("SmartERP follow-up recording failed", { code: error.code, message: error.message });
     redirect(routeWithMessage(route, "error", error.message));
