@@ -184,5 +184,5 @@ export async function saveSalesOpportunity(formData: FormData) {
   revalidatePath("/dashboard/sales-opportunities");
   revalidatePath("/dashboard/lead-list");
   revalidatePath("/dashboard/todays-follow-ups");
-  redirect(feedbackPath(route, "saved", "Sales opportunity saved."));
+  redirect(feedbackPath("/dashboard/sales-opportunities", "saved", "Sales opportunity saved."));
 }

@@ -171,7 +171,7 @@ export async function saveOrganization(formData: FormData) {
   }
 
   revalidatePath("/dashboard/organizations");
-  redirect(feedbackPath(id ? `/dashboard/organizations/${id}` : "/dashboard/organizations", "saved", "Organization saved."));
+  redirect(feedbackPath("/dashboard/organizations", "saved", "Organization saved."));
 }
 
 async function assignDefaultRolePages(
@@ -414,7 +414,7 @@ export async function saveCompany(formData: FormData) {
   revalidatePath("/dashboard/companies");
   revalidatePath("/dashboard/roles");
   revalidatePath("/dashboard/users");
-  redirect(feedbackPath(id ? `/dashboard/companies/${id}` : "/dashboard/companies", "saved", id ? "Company saved." : "Company and Administrator login created."));
+  redirect(feedbackPath("/dashboard/companies", "saved", id ? "Company saved." : "Company and Administrator login created."));
 }
 
 export async function saveModulePages(formData: FormData) {
@@ -459,7 +459,7 @@ export async function saveModulePages(formData: FormData) {
   }
   if (message) redirect(feedbackPath(`/dashboard/modules/${moduleId}`, "error", message));
   revalidatePath("/dashboard/modules");
-  redirect(feedbackPath(`/dashboard/modules/${moduleId}`, "saved", "Module pages updated."));
+  redirect(feedbackPath("/dashboard/modules", "saved", "Module pages updated."));
 }
 
 async function companyPageIds(
@@ -545,7 +545,7 @@ export async function saveRole(formData: FormData) {
   }
   if (message) redirect(feedbackPath(path, "error", message));
   revalidatePath("/dashboard/roles");
-  redirect(feedbackPath(id ? `/dashboard/roles/${id}` : "/dashboard/roles", "saved", "Role saved."));
+  redirect(feedbackPath("/dashboard/roles", "saved", "Role saved."));
 }
 
 async function saveCompanyUser(formData: FormData, userId?: string) {

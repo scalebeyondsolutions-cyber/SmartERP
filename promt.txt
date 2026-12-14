@@ -1,95 +1,24 @@
-this is a school erp software developed with nodejs and sql. 
-in this project schoolerp is developed to manage studnets ann 
-institution of orgainsation. In this single app,
- multplie organisation will be added with multiple instittutuion with multiple studnets and teachers. And One record should not be visible to another schools
-
-this is role based system and selected roles will only be visible to particular user.
-
-In this app at Admin Settings -> Staff Subject Allocation, list of staffs (Staff Type->Teaching Staff) need to be displayled as list with search button at top as Staff Name, Manage Subjects Button. While Clicking on that button it should display all the subjects available at that school.  to select and save
-
-In Admin Settings-> Class Teacher Allocation list of staffs (Staff Type->Teaching Staff) need to be displayled as list with search button at top as Staff Name, Manage Class Button. While Clicking on that button it should display all the Classes available at that school. to select and save
------------------------------------------------
-
-at academic year keep start date and end date , is current academic year
-
-In students attendance entry list out all section as cards (Card name Should be Class Name- Section Name).
-while clicking the card it should take to new page loading students of that class with toggle button Present, Absent, OD
-by default it should load present with date filter option to select date and submit button at bottom
-
-In Student attendance view, display cards like attendance entry screen while selecting the card it will display the student list with monthly
-attendance view at month filter at top only displaying month at current academic year.
-
-Add Student attendance Report page under Attendance Menu, it will display cards like entry screen while selecting card it will take to a pagedisplaying record as
-
-student ID, Student name, Class-Section, Month Name (Total Days, Present, Absent, OD) count only, from academic year staring and ending month should calculate
-only no of days should calculate from marked days
-
-In Staff attendance entry list out all staffs with toggle button Present, Absent, OD and In Time Out Time by default in time should calculate as 09.00 and end time should calculate as 04.00. Remarks (if full attendance means Full day and if attendace is marked half dat then display as Half Day If staff is not on time then remark will be late attendance and staff left early it will mark as early attendance)
-by default it should load present with date filter option to select date and submit button at bottom
-
-In Staff attendance view, display cards the staff list with monthly
-attendance view at month filter at top only displaying month at current academic year.
-
-Add staff attendance Report page under Attendance Menu, it will display cards like entry screen while selecting card it will take to a pagedisplaying record as
-
-Staff ID, Staff name, Deparment, Designation, Month Name (Present, Absent, OD) count only, Count (Full Day, Half Day, Late Attendance, Early Attendance) from academic year staring and ending month should calculate
-only no of days should calculate from marked days 
-------------------------------
+this is a smart erp project developed using nextjs, postgree sql at supabase alredy deployed in vercel and working. this project works at role based system 
+for each user based on the role seleted it will open the pages. and in this system it has multiple organisation which has multiple compay, so each tabel 
+have organisationid and company id
 
 
-In Time Tabel -> Period Timings 
+in this system at system settings -> rolesonce role is created it should reload to role page and in manage pages list out all pages in module wise
+keep modules as heading and list out all pages under the modules. 
 
-list out all Period Times with details
-Period Name
-From Time
-To Time
-Edit option
+In finiancial year, list out all finaicial year as tabel with details Finincial Year, From Date , TO date , Edit button(to modify the details). at top keep 
+add financial year button to add new year
 
-At top keep a Add Period Button to add Period 
+at employeemanagement -> Team Management, List out all teams as Team Name, Manage Members, Manage Projects, Edit button. at top keep add TEams. while clicking
+on MAnage members it shoudl take to another page to select all team menbers from listed out employee list. while clciking on Manage projects, it 
+shoudl take to another page to select all projects from listed out project list
+
+in lead management -> at My Leads list out all leads assigned to only me 
+in lead management -> in unassigned leads list out all leads as cards which are not assigned to any one and keep a Pick Button once the lead is 
+picked by user it should assign to that user 
+in lead management -> in lead transfer, list out all my leads as cards with transfer button once transfer buttin is clicked it should ask for a
+user to enter or send that lead to unassigned lead
 
 
-In Time Tabel -> Time Tabel
-list out all Time Tabel with details
-Academic year
-Class
-Section
-Day - > Drop Down (Monday to Sunday)
-Period Name
-Teacher
-Edit option
 
-At top keep a Add Time Tabel Button to add time tabel
-
-In Time Tabel -> View Time Tabel
-Keep a Filter at top 
-Acdemic year
-Class
-Section
-and once filter is clicked
-
-a view time tabel should be as rows and coloumns
-at rows keep all Days (only given days)
-at coloumns keep periods (if one day period is tehere and for otherdays period is not there means it should disply -)
-At Cell it should display Subject NAme and Teacher NAme
-
-Create a Page VIew Time TAbel(teacher) under time tabel menu
-
-In Time Tabel -> View Time Tabel(Teacher)
-Keep a Filter at top 
-Tecaher
-and once filter is clicked
-
-a view time tabel should be as rows and coloumns
-at rows keep all Days (only given days)
-at coloumns keep periods (if one day period is tehere and for otherdays period is not there means it should disply -)
-At Cell it should display Subject NAme and CLass - Section
-
-at studnet portal->My time tabel by default the view timetabel 
-option should display for his class and section
-
-at Teacher Portal->My time tabel by default the view timetabel 
-option should display for his subjects
-
--------------------------------
-
-In Exams
+in quotation page -> once a quation is added it should take to quoation list page

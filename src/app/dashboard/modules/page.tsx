@@ -1,10 +1,15 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/admin-ui";
+import { FormFeedback, PageHeader } from "@/components/admin-ui";
 import { requireAppProfile, throwIfSupabaseError } from "@/lib/admin-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export default async function ModulesPage() {
+export default async function ModulesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; saved?: string }>;
+}) {
   await requireAppProfile(["superadmin"]);
+  const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   const { data: modules, error } = await supabase
     .from("modules")
@@ -15,6 +20,7 @@ export default async function ModulesPage() {
   return (
     <div className="dashboard-content">
       <PageHeader title="Modules" description="Review modules and assign pages to each module." />
+      <FormFeedback error={params.error} saved={params.saved} />
       <section className="admin-panel">
         <div className="admin-table-wrap">
           <table className="admin-table">

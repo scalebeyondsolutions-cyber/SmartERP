@@ -77,7 +77,6 @@ export async function registerCustomer(formData: FormData) {
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const route = "/dashboard/add-customer";
   const supabase = await createSupabaseServerClient();
-  let customerId: string;
   try {
     const categoryId = value(formData, "category_id");
     const visitedBy = value(formData, "visited_by") || user.id;
@@ -131,16 +130,15 @@ export async function registerCustomer(formData: FormData) {
       .select("id")
       .single();
     throwIfSupabaseError(error, "Customer registration");
-    if (!data) throw new Error("Customer registration returned no record.");
-    customerId = data.id;
+    if (!data?.id) throw new Error("Customer registration returned no record.");
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to register this customer.";
     redirect(routeWithMessage(route, "error", message));
   }
 
-  revalidatePath(route);
+  revalidatePath("/dashboard/customers");
   revalidatePath("/dashboard/add-new-lead");
-  redirect(routeWithMessage(route, "saved", "Customer registered.", { customerId }));
+  redirect(routeWithMessage("/dashboard/customers", "saved", "Customer registered."));
 }
 
 export async function saveProject(formData: FormData) {

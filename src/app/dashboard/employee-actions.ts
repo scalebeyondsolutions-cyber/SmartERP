@@ -399,8 +399,8 @@ export async function saveEmployeeEducation(formData: FormData) {
     throwIfSupabaseError(error, "Education record save");
   }
 
-  revalidatePath(`${EMPLOYEE_ROUTE}/${employeeId}`);
-  redirect(feedbackPath(basePath, "saved", "Education record saved."));
+  revalidatePath(EMPLOYEE_ROUTE);
+  redirect(feedbackPath(EMPLOYEE_ROUTE, "saved", "Education record saved."));
 }
 
 export async function deleteEmployeeEducation(formData: FormData) {
@@ -420,6 +420,6 @@ export async function deleteEmployeeEducation(formData: FormData) {
     .maybeSingle();
   throwIfSupabaseError(error, "Education record delete");
   if (!data) redirect(feedbackPath(basePath, "error", "The education record was not found."));
-  revalidatePath(`${EMPLOYEE_ROUTE}/${employeeId}`);
-  redirect(feedbackPath(basePath, "saved", "Education record removed."));
+  revalidatePath(EMPLOYEE_ROUTE);
+  redirect(feedbackPath(EMPLOYEE_ROUTE, "saved", "Education record removed."));
 }

@@ -60,7 +60,7 @@ export async function updateSalesOrder(formData: FormData) {
   revalidatePath("/dashboard/confirmed-orders");
   revalidatePath(route);
   revalidatePath("/dashboard/generate-invoice");
-  redirect(feedbackPath(route, "saved", "Sales order updated."));
+  redirect(feedbackPath("/dashboard/confirmed-orders", "saved", "Sales order updated."));
 }
 
 export async function generateInvoice(formData: FormData) {
@@ -102,7 +102,7 @@ export async function generateInvoice(formData: FormData) {
   revalidatePath("/dashboard/invoice-list");
   revalidatePath("/dashboard/payment-collection");
   revalidatePath("/dashboard/outstanding-payments");
-  redirect(feedbackPath(`/dashboard/invoice-list/${invoiceId}`, "saved", "Invoice generated."));
+  redirect(feedbackPath("/dashboard/invoice-list", "saved", "Invoice generated."));
 }
 
 export async function issueInvoice(formData: FormData) {
@@ -120,7 +120,7 @@ export async function issueInvoice(formData: FormData) {
   revalidatePath(`/dashboard/invoice-list/${invoiceId}`);
   revalidatePath("/dashboard/payment-collection");
   revalidatePath("/dashboard/outstanding-payments");
-  redirect(feedbackPath(`/dashboard/invoice-list/${invoiceId}`, "saved", "Invoice issued."));
+  redirect(feedbackPath("/dashboard/invoice-list", "saved", "Invoice issued."));
 }
 
 export async function recordInvoicePayment(formData: FormData) {
