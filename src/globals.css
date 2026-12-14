@@ -1068,6 +1068,16 @@ a {
   background: #fff;
 }
 
+.lead-assignment-card-link {
+  display: block;
+  color: inherit;
+}
+
+.lead-assignment-card-link:hover .lead-assignment-card {
+  border-color: #b7d9d2;
+  box-shadow: 0 4px 14px rgba(24, 49, 67, 0.06);
+}
+
 .lead-assignment-card-heading {
   display: flex;
   align-items: flex-start;
@@ -1111,7 +1121,7 @@ a {
 }
 
 .lead-transfer-form {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
   align-items: end;
 }
 
@@ -1121,6 +1131,18 @@ a {
 
 .lead-transfer-form .secondary-button {
   min-width: 105px;
+}
+
+.lead-detail-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  color: #718092;
+  font-size: 11px;
+}
+
+.lead-detail-tabs {
+  overflow-x: auto;
 }
 
 .crm-report-links {

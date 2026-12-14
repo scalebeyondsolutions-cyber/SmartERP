@@ -25,16 +25,15 @@ export async function pickUnassignedLead(formData: FormData) {
   if (!UUID.test(leadId)) redirect(routeWithMessage(UNASSIGNED_ROUTE, "error", "Select a valid lead."));
 
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.from("leads")
-    .update({ assigned_to: user.id, updated_at: new Date().toISOString() })
-    .eq("id", leadId)
-    .eq("company_id", profile.company_id)
-    .is("assigned_to", null)
-    .select("id")
-    .maybeSingle();
-  throwIfSupabaseError(error, "Lead assignment");
-  if (!data) {
-    redirect(routeWithMessage(UNASSIGNED_ROUTE, "error", "This lead was already picked or is no longer available."));
+  const { error } = await supabase.rpc("assign_lead", {
+    selected_lead_id: leadId,
+    selected_assignee_id: user.id,
+    assignment_action: "pick",
+    assignment_remarks: null,
+  });
+  if (error) {
+    console.error("SmartERP unassigned lead pick failed", { code: error.code, message: error.message });
+    redirect(routeWithMessage(UNASSIGNED_ROUTE, "error", error.message));
   }
 
   revalidatePath(UNASSIGNED_ROUTE);
@@ -48,8 +47,12 @@ export async function transferLead(formData: FormData) {
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const leadId = value(formData, "lead_id");
   const selectedAssignee = value(formData, "assigned_to");
+  const remarks = value(formData, "transfer_remarks");
   if (!UUID.test(leadId) || (selectedAssignee && !UUID.test(selectedAssignee))) {
     redirect(routeWithMessage(TRANSFER_ROUTE, "error", "Choose a valid lead and assignee."));
+  }
+  if (remarks.length > 1000) {
+    redirect(routeWithMessage(TRANSFER_ROUTE, "error", "Transfer details must be 1,000 characters or fewer."));
   }
 
   const supabase = await createSupabaseServerClient();
@@ -66,19 +69,15 @@ export async function transferLead(formData: FormData) {
     }
   }
 
-  const { data, error } = await supabase.from("leads")
-    .update({
-      assigned_to: selectedAssignee || null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", leadId)
-    .eq("company_id", profile.company_id)
-    .eq("assigned_to", user.id)
-    .select("id")
-    .maybeSingle();
-  throwIfSupabaseError(error, "Lead transfer");
-  if (!data) {
-    redirect(routeWithMessage(TRANSFER_ROUTE, "error", "This lead is no longer assigned to you."));
+  const { error } = await supabase.rpc("assign_lead", {
+    selected_lead_id: leadId,
+    selected_assignee_id: selectedAssignee || null,
+    assignment_action: "transfer",
+    assignment_remarks: remarks || null,
+  });
+  if (error) {
+    console.error("SmartERP lead transfer failed", { code: error.code, message: error.message });
+    redirect(routeWithMessage(TRANSFER_ROUTE, "error", error.message));
   }
 
   revalidatePath(TRANSFER_ROUTE);

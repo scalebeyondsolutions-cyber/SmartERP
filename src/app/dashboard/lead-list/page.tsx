@@ -1,4 +1,5 @@
 import { FormFeedback, PageHeader, Pagination } from "@/components/admin-ui";
+import Link from "next/link";
 import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
 import { crmRecordNumber } from "@/lib/crm-options";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -30,7 +31,7 @@ export default async function LeadListPage({
 
   const customerIds = [...new Set((leads ?? []).map((lead) => lead.customer_id))];
   const projectIds = [...new Set((leads ?? []).map((lead) => lead.project_id))];
-  const employeeIds = [...new Set((leads ?? []).flatMap((lead) => [lead.assigned_to, lead.created_by]))];
+  const employeeIds = [...new Set((leads ?? []).flatMap((lead) => [lead.assigned_to, lead.created_by]).filter((id): id is string => Boolean(id)))];
   const [customersResult, projectsResult, employeesResult] = await Promise.all([
     customerIds.length
       ? supabase.from("customers").select("id, customer_name").in("id", customerIds)
@@ -70,7 +71,7 @@ export default async function LeadListPage({
         </form>
         <div className="admin-table-wrap">
           <table className="admin-table">
-            <thead><tr><th>Lead ID</th><th>Lead Title</th><th>Customer</th><th>Project</th><th>Assigned To</th><th>Created By</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead>
+            <thead><tr><th>Lead ID</th><th>Lead Title</th><th>Customer</th><th>Project</th><th>Assigned To</th><th>Created By</th><th>Priority</th><th>Status</th><th>Created</th><th>Edit</th></tr></thead>
             <tbody>
               {(leads ?? []).map((lead) => (
                 <tr key={lead.id}>
@@ -78,14 +79,15 @@ export default async function LeadListPage({
                   <td>{lead.title}</td>
                   <td>{customerNames.get(lead.customer_id) ?? "—"}</td>
                   <td>{projectNames.get(lead.project_id) ?? "—"}</td>
-                  <td>{employeeNames.get(lead.assigned_to) ?? "—"}</td>
+                  <td>{lead.assigned_to ? employeeNames.get(lead.assigned_to) ?? "—" : "Unassigned"}</td>
                   <td>{employeeNames.get(lead.created_by) ?? "—"}</td>
                   <td>{lead.priority}</td>
                   <td>{lead.status}</td>
                   <td>{new Date(lead.created_at).toLocaleDateString("en-IN")}</td>
+                  <td><Link className="table-action" href={`/dashboard/lead-list/${lead.id}`}>Edit</Link></td>
                 </tr>
               ))}
-              {!leads?.length && <tr><td className="admin-empty-cell" colSpan={9}>No leads found.</td></tr>}
+              {!leads?.length && <tr><td className="admin-empty-cell" colSpan={10}>No leads found.</td></tr>}
             </tbody>
           </table>
         </div>

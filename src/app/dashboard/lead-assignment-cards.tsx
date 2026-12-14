@@ -1,5 +1,6 @@
 import { pickUnassignedLead, transferLead } from "@/app/dashboard/lead-assignment-actions";
 import type { LeadAssignmentCard } from "@/lib/lead-assignment-data";
+import Link from "next/link";
 
 type EmployeeOption = { user_id: string; name: string };
 
@@ -18,7 +19,8 @@ export function LeadAssignmentCards({
 
   return (
     <div className="lead-assignment-grid">
-      {leads.map((lead) => (
+      {leads.map((lead) => {
+        const card = (
         <article className="lead-assignment-card" key={lead.id}>
           <div className="lead-assignment-card-heading">
             <h2>{lead.title}</h2>
@@ -50,11 +52,19 @@ export function LeadAssignmentCards({
                   ))}
                 </select>
               </label>
+              <label className="admin-field lead-transfer-remarks">
+                <span>Transfer details</span>
+                <input name="transfer_remarks" maxLength={1000} placeholder="Optional" />
+              </label>
               <button className="secondary-button" type="submit">Transfer</button>
             </form>
           )}
         </article>
-      ))}
+        );
+        return mode === "mine"
+          ? <Link className="lead-assignment-card-link" href={`/dashboard/my-leads/${lead.id}`} key={lead.id}>{card}</Link>
+          : card;
+      })}
     </div>
   );
 }
