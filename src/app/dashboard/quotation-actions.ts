@@ -23,7 +23,7 @@ function isQuotationPdfPath(path: string, companyId: string, quotationId: string
 }
 
 export async function saveQuotation(formData: FormData) {
-  const { profile } = await requireCompanyPageAccess(QUOTATION_ROUTE);
+  const { user, profile } = await requireCompanyPageAccess(QUOTATION_ROUTE);
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const id = value(formData, "id");
   const route = id ? `${QUOTATION_ROUTE}/${id}` : `${QUOTATION_ROUTE}/new`;
@@ -53,8 +53,17 @@ export async function saveQuotation(formData: FormData) {
     status: value(formData, "status") || "Draft",
     items,
   };
-  const supabase = await createSupabaseServerClient();
-  const { data: quotationId, error } = await supabase.rpc("save_quotation", { payload });
+  let db: ReturnType<typeof createSupabaseAdminClient>;
+  try {
+    db = createSupabaseAdminClient();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Secure quotation saving is not configured.";
+    redirect(feedbackPath(route, "error", message));
+  }
+  const { data: quotationId, error } = await db.rpc("save_quotation_for_user", {
+    payload,
+    requested_user_id: user.id,
+  });
   if (error) {
     console.error("SmartERP quotation save failed", { code: error.code, message: error.message });
     redirect(feedbackPath(route, "error", error.message));

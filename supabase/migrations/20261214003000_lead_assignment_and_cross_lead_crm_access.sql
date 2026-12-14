@@ -269,6 +269,37 @@ revoke all on function public.record_telecalling_follow_up_for_user(jsonb, uuid,
 grant execute on function public.record_telecalling_follow_up_for_user(jsonb, uuid, uuid)
   to service_role;
 
+create or replace function public.save_quotation_for_user(
+  payload jsonb,
+  requested_user_id uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if requested_user_id is null then
+    raise exception 'A signed-in company user is required to save quotations.';
+  end if;
+
+  perform set_config('request.jwt.claim.sub', requested_user_id::text, true);
+  perform set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', requested_user_id, 'role', 'authenticated')::text,
+    true
+  );
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+
+  return public.save_quotation(payload);
+end;
+$$;
+
+revoke all on function public.save_quotation_for_user(jsonb, uuid)
+  from public, anon, authenticated;
+grant execute on function public.save_quotation_for_user(jsonb, uuid)
+  to service_role;
+
 create or replace function public.assign_employee_leads(
   selected_employee_user_id uuid,
   selected_lead_ids uuid[]

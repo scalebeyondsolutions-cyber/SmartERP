@@ -126,6 +126,8 @@ operation as successful.
   the role actually selected on that user's profile, not merely another role.
   Apply pending Supabase migrations and confirm Vercel uses the same Supabase
   project where the role was configured.
+  The web server action checks page access before calling a server-only save
+  wrapper. Configure SUPABASE_SERVICE_ROLE_KEY only in the server environment.
 
 Quotation data prerequisites (these fail with different, more specific errors):
   - Customer from the user's company

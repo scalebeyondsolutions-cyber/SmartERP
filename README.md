@@ -17,7 +17,7 @@ SmartERP is a multi-tenant ERP starter with a Next.js web app, Supabase authenti
 
 5. Run `npm run dev`, then open `http://localhost:3000`.
 
-Server-side employee administration and telecalling saves also require
+Server-side employee administration, telecalling saves, and quotation saves require
 `SUPABASE_SERVICE_ROLE_KEY` in the local server environment and Vercel project
 environment. Keep this key server-only; never use a `NEXT_PUBLIC_` name or add
 it to the mobile app.
