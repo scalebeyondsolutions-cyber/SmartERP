@@ -10,7 +10,10 @@ function value(formData: FormData, key: string) {
 }
 
 function feedbackPath(path: string, key: "saved" | "error", message: string) {
-  return `${path}?${key}=${encodeURIComponent(message)}`;
+  const [pathname, existingQuery] = path.split("?", 2);
+  const params = new URLSearchParams(existingQuery);
+  params.set(key, message);
+  return `${pathname}?${params.toString()}`;
 }
 
 function parseDate(raw: string, label: string, required = false) {
@@ -201,16 +204,19 @@ export async function issueInvoice(formData: FormData) {
 }
 
 export async function recordInvoicePayment(formData: FormData) {
-  const { profile } = await requireCompanyPageAccess("/dashboard/payment-collection");
-  if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const invoiceId = value(formData, "invoice_id");
   const paymentCollectionRoute = invoiceId
     ? `/dashboard/payment-collection?invoice_id=${encodeURIComponent(invoiceId)}`
     : "/dashboard/payment-collection";
   const requestedReturnPath = value(formData, "return_path");
-  const route = /^\/dashboard\/outstanding-payments\/[0-9a-f-]{36}$/i.test(requestedReturnPath)
+  const outstandingCustomerPath = /^\/dashboard\/outstanding-payments\/[0-9a-f-]{36}$/i.test(requestedReturnPath)
     ? requestedReturnPath
-    : paymentCollectionRoute;
+    : null;
+  const route = outstandingCustomerPath ?? paymentCollectionRoute;
+  const { profile } = await requireCompanyPageAccess(
+    outstandingCustomerPath ? "/dashboard/outstanding-payments" : "/dashboard/payment-collection",
+  );
+  if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const rawAmount = value(formData, "payment_amount");
   const amount = Number(rawAmount);
   let paymentDate: string | null;
