@@ -41,32 +41,33 @@ button{padding:10px 20px;background:#222;color:white;border:0;cursor:pointer;mar
 <div class="invoice">
 
 <div class="center">
-<h1>YOUR COMPANY NAME</h1>
-<p>Company Address, City, State - PIN Code</p>
-<p>Phone: +91 XXXXXXXXXX | Email: info@example.com</p>
-<p>GSTIN: 33XXXXXXXXXXXX</p>
+<h1 id="companyName">YOUR COMPANY NAME</h1>
+<p id="companyAddress">Company Address, City, State - PIN Code</p>
+<p><span id="companyPhone">Phone: +91 XXXXXXXXXX</span> | <span id="companyEmail">Email: info@example.com</span></p>
+<p>GSTIN: <span id="companyGstin">33XXXXXXXXXXXX</span></p>
 </div>
 
 <h2>QUOTATION</h2>
 
 <table>
 <tr>
-<td><span class="label">Quotation Number</span><b>QT/2026-27/001</b></td>
-<td><span class="label">Quotation Date</span><b>15-12-2026</b></td>
-<td><span class="label">Valid Until</span><b>30-12-2026</b></td>
+<td><span class="label">Quotation Number</span><b id="quotationNumber">QT/2026-27/001</b></td>
+<td><span class="label">Quotation Date</span><b id="quotationDate">15-12-2026</b></td>
+<td><span class="label">Valid Until</span><b id="validUntil">30-12-2026</b></td>
 </tr>
 <tr>
-<td><span class="label">Reference Number</span>ENQ-001</td>
-<td><span class="label">Prepared By</span>Sales Team</td>
-<td><span class="label">Place of Supply</span>Tamil Nadu</td>
+<td><span class="label">Project / Reference</span><span id="projectReference">ENQ-001</span></td>
+<td><span class="label">Prepared By</span><span id="preparedBy">Sales Team</span></td>
+<td><span class="label">Place of Supply</span><span id="placeOfSupply">Tamil Nadu</span></td>
 </tr>
 </table>
 
 <div class="section">
 <b>QUOTATION TO</b>
-<p><b>ABC Technologies</b></p>
-<p>Customer Address, City, State - PIN Code</p>
-<p>GSTIN: 33XXXXXXXXXXXX</p>
+<p><b id="customerName">ABC Technologies</b></p>
+<p id="customerAddress">Customer Address, City, State - PIN Code</p>
+<p>GSTIN: <span id="customerGstin">33XXXXXXXXXXXX</span></p>
+<p id="customerContact"></p>
 </div>
 
 <table>
@@ -82,7 +83,7 @@ button{padding:10px 20px;background:#222;color:white;border:0;cursor:pointer;mar
 <th class="num">Total</th>
 </tr>
 </thead>
-<tbody>
+<tbody id="quotationItems">
 <tr>
 <td>1</td>
 <td>Software Development</td>
@@ -107,27 +108,25 @@ button{padding:10px 20px;background:#222;color:white;border:0;cursor:pointer;mar
 </table>
 
 <table class="summary">
-<tr><td>Subtotal</td><td class="num">₹15,000.00</td></tr>
-<tr><td>Discount</td><td class="num">₹0.00</td></tr>
-<tr><td>CGST 9%</td><td class="num">₹1,350.00</td></tr>
-<tr><td>SGST 9%</td><td class="num">₹1,350.00</td></tr>
-<tr><td>IGST</td><td class="num">₹0.00</td></tr>
-<tr><td>Other Charges</td><td class="num">₹0.00</td></tr>
-<tr class="total"><td>Grand Total</td><td class="num">₹17,700.00</td></tr>
+<tr><td>Subtotal</td><td class="num" id="subtotal">₹15,000.00</td></tr>
+<tr><td>Discount</td><td class="num" id="discount">₹0.00</td></tr>
+<tr><td>CGST</td><td class="num" id="cgst">₹1,350.00</td></tr>
+<tr><td>SGST</td><td class="num" id="sgst">₹1,350.00</td></tr>
+<tr><td>IGST</td><td class="num" id="igst">₹0.00</td></tr>
+<tr><td>Other Charges</td><td class="num" id="otherCharges">₹0.00</td></tr>
+<tr class="total"><td>Grand Total</td><td class="num" id="grandTotal">₹17,700.00</td></tr>
 </table>
 
 <div class="words">
 <b>Amount in Words:</b>
-<p>Rupees Seventeen Thousand Seven Hundred Only.</p>
+<p id="amountInWords">Rupees Seventeen Thousand Seven Hundred Only.</p>
 </div>
 
 <div class="terms">
 <b>TERMS & CONDITIONS</b>
-<p>1. This quotation is valid until the date mentioned above.</p>
-<p>2. Prices are subject to applicable GST.</p>
-<p>3. Work will commence after order confirmation.</p>
-<p>4. Payment terms as mutually agreed.</p>
-<p>5. Any additional requirements will be charged separately.</p>
+<p><b>Payment Terms:</b> <span id="paymentTerms">As mutually agreed</span></p>
+<p><b>Delivery Terms:</b> <span id="deliveryTerms"></span></p>
+<p id="termsConditions">Prices are subject to applicable GST. Work will commence after order confirmation.</p>
 </div>
 
 <div class="section">
@@ -152,5 +151,59 @@ Thank you for your business!
 </p>
 
 </div>
+<script>
+const quotationData = window.__SMARTERP_QUOTATION_DATA__;
+if (quotationData) {
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value ?? "";
+  };
+  const money = value => "₹" + Number(value || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  setText("companyName", quotationData.company.name);
+  setText("companyAddress", quotationData.company.address);
+  setText("companyPhone", "Phone: " + quotationData.company.phone);
+  setText("companyEmail", "Email: " + quotationData.company.email);
+  setText("companyGstin", quotationData.company.gstin);
+  setText("quotationNumber", quotationData.quotation.number);
+  setText("quotationDate", quotationData.quotation.date);
+  setText("validUntil", quotationData.quotation.validUntil);
+  setText("projectReference", [quotationData.quotation.project, quotationData.quotation.reference].filter(Boolean).join(" · "));
+  setText("preparedBy", quotationData.quotation.preparedBy);
+  setText("placeOfSupply", quotationData.quotation.placeOfSupply);
+  setText("customerName", quotationData.customer.name);
+  setText("customerAddress", quotationData.customer.address);
+  setText("customerGstin", quotationData.customer.gstin);
+  setText("customerContact", [quotationData.customer.contact, quotationData.customer.phone].filter(Boolean).join(" · "));
+  setText("subtotal", money(quotationData.totals.subtotal));
+  setText("discount", money(quotationData.totals.discount));
+  setText("cgst", money(quotationData.totals.cgst));
+  setText("sgst", money(quotationData.totals.sgst));
+  setText("igst", money(quotationData.totals.igst));
+  setText("otherCharges", money(quotationData.totals.other));
+  setText("grandTotal", money(quotationData.totals.grand));
+  setText("amountInWords", quotationData.amountInWords || "");
+  setText("paymentTerms", quotationData.terms.payment);
+  setText("deliveryTerms", quotationData.terms.delivery);
+  setText("termsConditions", quotationData.terms.conditions || "");
+
+  const rows = document.getElementById("quotationItems");
+  if (rows) {
+    rows.replaceChildren();
+    quotationData.items.forEach((item, index) => {
+      const row = document.createElement("tr");
+      [String(index + 1), item.description, item.hsn, String(item.qty), money(item.rate),
+        money(item.discount), money(item.taxable), money(item.total)].forEach((value, cellIndex) => {
+        const cell = document.createElement("td");
+        cell.textContent = value || "";
+        if (cellIndex >= 3) cell.className = "num";
+        row.appendChild(cell);
+      });
+      rows.appendChild(row);
+    });
+  }
+}
+</script>
 </body>
 </html>

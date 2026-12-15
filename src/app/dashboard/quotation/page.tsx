@@ -88,6 +88,7 @@ export default async function QuotationsPage({
                   <td className="admin-table-actions">
                     <Link className="table-action" href={`/dashboard/quotation/${quotation.id}`}>Manage</Link>
                     <Link className="table-action" href={`/dashboard/generate-invoice?quotation_id=${quotation.id}`}>Generate as Invoice</Link>
+                    <Link className="table-action" href={`/dashboard/quotation/${quotation.id}/print?print=1`}>Print</Link>
                   </td>
                 </tr>
               ))}

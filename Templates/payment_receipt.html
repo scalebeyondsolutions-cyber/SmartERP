@@ -39,38 +39,38 @@ button{padding:10px 20px;background:#222;color:white;border:0;cursor:pointer;mar
 <div class="invoice">
 
 <div class="center">
-<h1>YOUR COMPANY NAME</h1>
-<p>Company Address, City, State - PIN Code</p>
-<p>Phone: +91 XXXXXXXXXX | Email: info@example.com</p>
-<p>GSTIN: 33XXXXXXXXXXXX</p>
+<h1 id="companyName">YOUR COMPANY NAME</h1>
+<p id="companyAddress">Company Address, City, State - PIN Code</p>
+<p><span id="companyPhone">Phone: +91 XXXXXXXXXX</span> | <span id="companyEmail">Email: info@example.com</span></p>
+<p>GSTIN: <span id="companyGstin">33XXXXXXXXXXXX</span></p>
 </div>
 
 <h2>PAYMENT RECEIPT</h2>
 
 <table>
 <tr>
-<td><span class="label">Receipt Number</span><b>RCT/2026-27/001</b></td>
-<td><span class="label">Receipt Date</span><b>15-12-2026</b></td>
-<td><span class="label">Payment Mode</span><b>UPI</b></td>
+<td><span class="label">Receipt Number</span><b id="receiptNumber">RCT/2026-27/001</b></td>
+<td><span class="label">Receipt Date</span><b id="receiptDate">15-12-2026</b></td>
+<td><span class="label">Payment Mode</span><b id="paymentMode">UPI</b></td>
 </tr>
 <tr>
-<td><span class="label">Transaction / UTR No.</span>TXN123456789</td>
-<td><span class="label">Invoice Number</span>INV/2026-27/001</td>
-<td><span class="label">Payment Date</span>15-12-2026</td>
+<td><span class="label">Transaction / UTR No.</span><span id="transactionReference">TXN123456789</span></td>
+<td><span class="label">Invoice Number</span><span id="invoiceNumber">INV/2026-27/001</span></td>
+<td><span class="label">Payment Date</span><span id="paymentDate">15-12-2026</span></td>
 </tr>
 </table>
 
 <div class="section">
 <b>RECEIVED FROM</b>
-<p>ABC Technologies</p>
-<p>Customer Address, City, State - PIN Code</p>
-<p>GSTIN: 33XXXXXXXXXXXX</p>
+<p id="customerName">ABC Technologies</p>
+<p id="customerAddress">Customer Address, City, State - PIN Code</p>
+<p>GSTIN: <span id="customerGstin">33XXXXXXXXXXXX</span></p>
 </div>
 
 <div class="section">
 Received with thanks the sum of
-<b>₹10,000.00</b>
-(<b>Rupees Ten Thousand Only</b>)
+<b id="amount">₹10,000.00</b>
+<span id="amountInWords"></span>
 towards payment against the above invoice.
 </div>
 
@@ -80,28 +80,28 @@ towards payment against the above invoice.
 <th class="amount">Amount (₹)</th>
 </tr>
 <tr>
-<td>Part Payment against Invoice INV/2026-27/001</td>
-<td class="amount">10,000.00</td>
+<td>Payment against Invoice <span id="paymentInvoiceNumber">INV/2026-27/001</span></td>
+<td class="amount" id="paymentAmount">10,000.00</td>
 </tr>
 </table>
 
 <table class="summary">
-<tr><td>Invoice Total</td><td class="amount">₹17,700.00</td></tr>
-<tr><td>Previous Payment</td><td class="amount">₹0.00</td></tr>
-<tr><td>Current Payment</td><td class="amount">₹10,000.00</td></tr>
-<tr class="total"><td>Balance Due</td><td class="amount">₹7,700.00</td></tr>
+<tr><td>Invoice Total</td><td class="amount" id="invoiceTotal">₹17,700.00</td></tr>
+<tr><td>Previous Payment</td><td class="amount" id="previousPayment">₹0.00</td></tr>
+<tr><td>Current Payment</td><td class="amount" id="currentPayment">₹10,000.00</td></tr>
+<tr class="total"><td>Balance Due</td><td class="amount" id="balanceDue">₹7,700.00</td></tr>
 </table>
 
 <div class="section">
 <b>Payment Notes</b>
-<p>Thank you for your payment.</p>
+<p id="paymentNotes">Thank you for your payment.</p>
 </div>
 
 <table class="sign">
 <tr>
 <td>Customer Signature</td>
 <td style="text-align:right">
-For YOUR COMPANY NAME<br><br><br>
+For <span id="signCompanyName">YOUR COMPANY NAME</span><br><br><br>
 <b>Authorised Signatory</b>
 </td>
 </tr>
@@ -112,5 +112,40 @@ Thank you for your business!
 </p>
 
 </div>
+<script>
+const receiptData = window.__SMARTERP_PAYMENT_RECEIPT_DATA__;
+if (receiptData) {
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value ?? "";
+  };
+  const money = value => "₹" + Number(value || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  setText("companyName", receiptData.company.name);
+  setText("companyAddress", receiptData.company.address);
+  setText("companyPhone", "Phone: " + receiptData.company.phone);
+  setText("companyEmail", "Email: " + receiptData.company.email);
+  setText("companyGstin", receiptData.company.gstin);
+  setText("signCompanyName", receiptData.company.name);
+  setText("receiptNumber", receiptData.receipt.number);
+  setText("receiptDate", receiptData.receipt.date);
+  setText("paymentDate", receiptData.receipt.date);
+  setText("paymentMode", receiptData.receipt.paymentMode);
+  setText("transactionReference", receiptData.receipt.transactionReference);
+  setText("invoiceNumber", receiptData.receipt.invoiceNumber);
+  setText("paymentInvoiceNumber", receiptData.receipt.invoiceNumber);
+  setText("customerName", receiptData.customer.name);
+  setText("customerAddress", receiptData.customer.address);
+  setText("customerGstin", receiptData.customer.gstin);
+  setText("amount", money(receiptData.receipt.amount));
+  setText("paymentAmount", money(receiptData.receipt.amount));
+  setText("currentPayment", money(receiptData.receipt.amount));
+  setText("invoiceTotal", money(receiptData.receipt.invoiceTotal));
+  setText("previousPayment", money(receiptData.receipt.previousPayment));
+  setText("balanceDue", money(receiptData.receipt.balanceDue));
+  setText("paymentNotes", receiptData.receipt.notes);
+}
+</script>
 </body>
 </html>

@@ -51,11 +51,9 @@ export default async function EditPrintTemplatePage({
               spellCheck={false}
             />
           </label>
-          {templateKey === "invoice" && (
-            <p className="muted">
-              Keep the <code>window.__SMARTERP_INVOICE_DATA__</code> hook in the invoice script so current invoice values are rendered.
-            </p>
-          )}
+          <p className="muted">
+            Keep the <code>{`window.__SMARTERP_${templateKey.toUpperCase()}_DATA__`}</code> hook in this template’s script so current record values are rendered.
+          </p>
           <div className="admin-form-actions">
             <button className="primary-button" type="submit">Save Template</button>
             <Link className="secondary-button" href="/dashboard/print-templates">Back to Templates</Link>

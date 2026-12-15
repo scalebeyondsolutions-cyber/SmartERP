@@ -4,13 +4,17 @@ import Link from "next/link";
 import { useRef } from "react";
 
 export function PrintTemplateViewer({
-  invoiceId,
+  backHref,
   html,
   autoPrint,
+  title,
+  printLabel,
 }: {
-  invoiceId: string;
+  backHref: string;
   html: string;
   autoPrint: boolean;
+  title: string;
+  printLabel: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -21,13 +25,13 @@ export function PrintTemplateViewer({
   return (
     <div className="dashboard-content">
       <div className="admin-form-actions">
-        <button className="primary-button" type="button" onClick={print}>Print Invoice</button>
-        <Link className="secondary-button" href={`/dashboard/invoice-list/${invoiceId}`}>Back to Invoice</Link>
+        <button className="primary-button" type="button" onClick={print}>{printLabel}</button>
+        <Link className="secondary-button" href={backHref}>Back</Link>
       </div>
       <iframe
         ref={frame}
         className="print-template-preview"
-        title="Invoice print preview"
+        title={title}
         srcDoc={html}
         sandbox="allow-scripts allow-modals"
         onLoad={() => {

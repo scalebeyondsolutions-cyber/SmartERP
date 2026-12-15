@@ -46,17 +46,22 @@ export async function getCompanyPrintTemplate(
   return data?.template_html ?? getDefaultPrintTemplate(key);
 }
 
-export function applyInvoicePrintData(templateHtml: string, data: object) {
+export function applyPrintTemplateData(
+  templateHtml: string,
+  key: "INVOICE" | "QUOTATION" | "PAYMENT_RECEIPT",
+  data: object,
+) {
   if (!/<\/head>/i.test(templateHtml)) {
-    throw new Error("The invoice template must include a closing </head> tag.");
+    throw new Error("The print template must include a closing </head> tag.");
   }
-  if (!templateHtml.includes("window.__SMARTERP_INVOICE_DATA__")) {
-    throw new Error("The invoice template must keep the SmartERP invoice data hook in its script.");
+  const dataHook = `window.__SMARTERP_${key}_DATA__`;
+  if (!templateHtml.includes(dataHook)) {
+    throw new Error(`The ${key.toLowerCase().replace("_", " ")} template must keep the ${dataHook} data hook in its script.`);
   }
   const serializedData = JSON.stringify(data)
     .replace(/</g, "\\u003c")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
-  const dataScript = `<script>window.__SMARTERP_INVOICE_DATA__ = ${serializedData};</script>`;
+  const dataScript = `<script>${dataHook} = ${serializedData};</script>`;
   return templateHtml.replace(/<\/head>/i, `${dataScript}</head>`);
 }

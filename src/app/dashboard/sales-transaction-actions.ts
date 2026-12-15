@@ -204,9 +204,13 @@ export async function recordInvoicePayment(formData: FormData) {
   const { profile } = await requireCompanyPageAccess("/dashboard/payment-collection");
   if (!profile.company_id) throw new Error("Your company profile is incomplete.");
   const invoiceId = value(formData, "invoice_id");
-  const route = invoiceId
+  const paymentCollectionRoute = invoiceId
     ? `/dashboard/payment-collection?invoice_id=${encodeURIComponent(invoiceId)}`
     : "/dashboard/payment-collection";
+  const requestedReturnPath = value(formData, "return_path");
+  const route = /^\/dashboard\/outstanding-payments\/[0-9a-f-]{36}$/i.test(requestedReturnPath)
+    ? requestedReturnPath
+    : paymentCollectionRoute;
   const rawAmount = value(formData, "payment_amount");
   const amount = Number(rawAmount);
   let paymentDate: string | null;

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
-import { applyInvoicePrintData, getCompanyPrintTemplate } from "@/lib/print-templates";
+import { applyPrintTemplateData, getCompanyPrintTemplate } from "@/lib/print-templates";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PrintTemplateViewer } from "@/app/dashboard/invoice-list/[id]/print/print-template-viewer";
 
@@ -124,13 +124,15 @@ export default async function InvoicePrintPage({
     terms,
     deliveryTerms: invoice.delivery_terms ?? "",
   };
-  const html = applyInvoicePrintData(templateHtml, invoiceData);
+  const html = applyPrintTemplateData(templateHtml, "INVOICE", invoiceData);
 
   return (
     <PrintTemplateViewer
-      invoiceId={invoice.id}
+      backHref={`/dashboard/invoice-list/${invoice.id}`}
       html={html}
       autoPrint={query.print === "1"}
+      title="Invoice print preview"
+      printLabel="Print Invoice"
     />
   );
 }

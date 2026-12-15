@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { FormFeedback, PageHeader, Pagination } from "@/components/admin-ui";
 import { requireCompanyPageAccess, throwIfSupabaseError } from "@/lib/admin-auth";
-import { getInvoiceDisplayStatus } from "@/lib/invoice-options";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 25;
+const QUERY_SIZE = 1000;
+
+type OutstandingCustomer = { id: string; name: string; balance: number; invoices: number };
 
 export default async function OutstandingPaymentsPage({
   searchParams,
@@ -16,43 +18,58 @@ export default async function OutstandingPaymentsPage({
   const params = await searchParams;
   const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const supabase = await createSupabaseServerClient();
-  const { data: invoices, count, error } = await supabase.from("invoices")
-    .select("id, invoice_number, customer_name, invoice_date, due_date, grand_total, paid_amount, balance_amount, status", { count: "exact" })
-    .eq("company_id", profile.company_id)
-    .gt("balance_amount", 0)
-    .neq("status", "Draft")
-    .order("due_date")
-    .range((requestedPage - 1) * PAGE_SIZE, requestedPage * PAGE_SIZE - 1);
-  throwIfSupabaseError(error, "Outstanding invoice list");
-  const pageCount = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
+  const outstandingByCustomer = new Map<string, OutstandingCustomer>();
+  let start = 0;
+  while (true) {
+    const { data, error } = await supabase.from("invoices")
+      .select("customer_id, customer_name, balance_amount")
+      .eq("company_id", profile.company_id)
+      .gt("balance_amount", 0)
+      .neq("status", "Draft")
+      .order("customer_name")
+      .range(start, start + QUERY_SIZE - 1);
+    throwIfSupabaseError(error, "Outstanding invoice list");
+    for (const invoice of data ?? []) {
+      const current = outstandingByCustomer.get(invoice.customer_id) ?? {
+        id: invoice.customer_id,
+        name: invoice.customer_name,
+        balance: 0,
+        invoices: 0,
+      };
+      current.balance += Number(invoice.balance_amount);
+      current.invoices += 1;
+      outstandingByCustomer.set(invoice.customer_id, current);
+    }
+    if (!data || data.length < QUERY_SIZE) break;
+    start += QUERY_SIZE;
+  }
+  const customers = [...outstandingByCustomer.values()].sort((first, second) => first.name.localeCompare(second.name));
+  const pageCount = Math.max(1, Math.ceil(customers.length / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
-  const today = new Date().toISOString().slice(0, 10);
+  const pageCustomers = customers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className="dashboard-content">
       <PageHeader
         title="Outstanding Payments"
-        description="Track unpaid and partially paid invoices, including overdue balances."
+        description="Review each client’s combined balance and open their pending invoices."
         action={{ href: "/dashboard/payment-collection", label: "Collect Payment" }}
       />
       <FormFeedback error={params.error} saved={params.saved} />
       <section className="admin-panel">
         <div className="admin-table-wrap">
           <table className="admin-table">
-            <thead><tr><th>Invoice Number</th><th>Customer</th><th>Invoice Date</th><th>Due Date</th><th>Grand Total</th><th>Paid Amount</th><th>Outstanding</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Client Name</th><th>Balance Amount</th><th>Pending Invoices</th><th>Details</th></tr></thead>
             <tbody>
-              {(invoices ?? []).map((invoice) => (
-                <tr key={invoice.id}>
-                  <td>{invoice.invoice_number}</td><td>{invoice.customer_name}</td>
-                  <td>{invoice.invoice_date}</td><td>{invoice.due_date}</td>
-                  <td>INR {Number(invoice.grand_total).toFixed(2)}</td>
-                  <td>INR {Number(invoice.paid_amount).toFixed(2)}</td>
-                  <td>INR {Number(invoice.balance_amount).toFixed(2)}</td>
-                  <td><span className="status-pill">{getInvoiceDisplayStatus(invoice, today)}</span></td>
-                  <td><Link className="table-action" href={`/dashboard/payment-collection?invoice_id=${invoice.id}`}>Collect</Link></td>
+              {pageCustomers.map((customer) => (
+                <tr key={customer.id}>
+                  <td>{customer.name}</td>
+                  <td>INR {customer.balance.toFixed(2)}</td>
+                  <td>{customer.invoices}</td>
+                  <td><Link className="table-action" href={`/dashboard/outstanding-payments/${customer.id}`}>View Invoices</Link></td>
                 </tr>
               ))}
-              {!invoices?.length && <tr><td className="admin-empty-cell" colSpan={9}>No outstanding payments.</td></tr>}
+              {!customers.length && <tr><td className="admin-empty-cell" colSpan={4}>No outstanding payments.</td></tr>}
             </tbody>
           </table>
         </div>
