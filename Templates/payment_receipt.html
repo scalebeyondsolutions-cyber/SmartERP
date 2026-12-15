@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payment Receipt</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;color:#111;margin:0;padding:20px;background:#eee;font-size:12px}
+.invoice{width:210mm;min-height:148mm;margin:auto;background:white;padding:12mm}
+.center{text-align:center}
+h1{font-size:22px;margin:0 0 5px}
+h2{text-align:center;font-size:18px;margin:15px 0;border-top:2px solid #222;border-bottom:2px solid #222;padding:7px}
+p{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td,th{border:1px solid #333;padding:9px;text-align:left}
+th{background:#eee}
+.label{font-size:10px;color:#555;display:block;margin-bottom:4px}
+.amount{text-align:right;font-weight:bold}
+.section{border:1px solid #333;padding:10px;margin-top:12px}
+.summary{width:60%;margin-left:auto}
+.summary td{padding:7px}
+.total{font-size:15px;font-weight:bold}
+.sign{margin-top:25px}
+.sign td{height:75px;vertical-align:bottom}
+button{padding:10px 20px;background:#222;color:white;border:0;cursor:pointer;margin:0 auto 15px;display:block}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{padding:0;background:white}
+ button{display:none}
+ .invoice{width:210mm;margin:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<button onclick="window.print()">Print Receipt</button>
+
+<div class="invoice">
+
+<div class="center">
+<h1>YOUR COMPANY NAME</h1>
+<p>Company Address, City, State - PIN Code</p>
+<p>Phone: +91 XXXXXXXXXX | Email: info@example.com</p>
+<p>GSTIN: 33XXXXXXXXXXXX</p>
+</div>
+
+<h2>PAYMENT RECEIPT</h2>
+
+<table>
+<tr>
+<td><span class="label">Receipt Number</span><b>RCT/2026-27/001</b></td>
+<td><span class="label">Receipt Date</span><b>15-12-2026</b></td>
+<td><span class="label">Payment Mode</span><b>UPI</b></td>
+</tr>
+<tr>
+<td><span class="label">Transaction / UTR No.</span>TXN123456789</td>
+<td><span class="label">Invoice Number</span>INV/2026-27/001</td>
+<td><span class="label">Payment Date</span>15-12-2026</td>
+</tr>
+</table>
+
+<div class="section">
+<b>RECEIVED FROM</b>
+<p>ABC Technologies</p>
+<p>Customer Address, City, State - PIN Code</p>
+<p>GSTIN: 33XXXXXXXXXXXX</p>
+</div>
+
+<div class="section">
+Received with thanks the sum of
+<b>₹10,000.00</b>
+(<b>Rupees Ten Thousand Only</b>)
+towards payment against the above invoice.
+</div>
+
+<table>
+<tr>
+<th>Payment Particulars</th>
+<th class="amount">Amount (₹)</th>
+</tr>
+<tr>
+<td>Part Payment against Invoice INV/2026-27/001</td>
+<td class="amount">10,000.00</td>
+</tr>
+</table>
+
+<table class="summary">
+<tr><td>Invoice Total</td><td class="amount">₹17,700.00</td></tr>
+<tr><td>Previous Payment</td><td class="amount">₹0.00</td></tr>
+<tr><td>Current Payment</td><td class="amount">₹10,000.00</td></tr>
+<tr class="total"><td>Balance Due</td><td class="amount">₹7,700.00</td></tr>
+</table>
+
+<div class="section">
+<b>Payment Notes</b>
+<p>Thank you for your payment.</p>
+</div>
+
+<table class="sign">
+<tr>
+<td>Customer Signature</td>
+<td style="text-align:right">
+For YOUR COMPANY NAME<br><br><br>
+<b>Authorised Signatory</b>
+</td>
+</tr>
+</table>
+
+<p style="text-align:center;margin-top:12px">
+Thank you for your business!
+</p>
+
+</div>
+</body>
+</html>

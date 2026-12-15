@@ -878,6 +878,24 @@ a {
   box-shadow: 0 0 0 3px rgba(22, 124, 121, 0.1);
 }
 
+.print-template-editor {
+  min-height: 580px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+  white-space: pre;
+  overflow: auto;
+}
+
+.print-template-preview {
+  width: 100%;
+  min-height: calc(100vh - 220px);
+  border: 1px solid #dfe6ea;
+  border-radius: 8px;
+  background: #fff;
+}
+
 .admin-form button:disabled {
   cursor: not-allowed;
   opacity: 0.55;

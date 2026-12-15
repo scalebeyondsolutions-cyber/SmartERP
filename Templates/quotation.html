@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quotation</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;color:#111;margin:0;padding:20px;background:#eee;font-size:12px}
+.invoice{width:210mm;min-height:297mm;margin:auto;background:white;padding:12mm}
+.center{text-align:center}
+h1{font-size:22px;margin:0 0 5px}
+h2{text-align:center;font-size:18px;margin:15px 0;border-top:2px solid #222;border-bottom:2px solid #222;padding:7px}
+p{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td,th{border:1px solid #333;padding:8px}
+th{background:#eee}
+.label{font-size:10px;color:#555;display:block;margin-bottom:4px}
+.num{text-align:right;white-space:nowrap}
+.section{border:1px solid #333;padding:10px;margin-top:12px}
+.summary{width:60%;margin-left:auto}
+.summary td{padding:7px}
+.total{font-size:15px;font-weight:bold}
+.words{border:1px solid #333;padding:10px;margin-top:12px}
+.terms{border:1px solid #333;padding:10px;margin-top:12px}
+.sign{margin-top:20px}
+.sign td{height:80px;vertical-align:bottom}
+button{padding:10px 20px;background:#222;color:white;border:0;cursor:pointer;margin:0 auto 15px;display:block}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{padding:0;background:white}
+ button{display:none}
+ .invoice{width:210mm;margin:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<button onclick="window.print()">Print Quotation</button>
+
+<div class="invoice">
+
+<div class="center">
+<h1>YOUR COMPANY NAME</h1>
+<p>Company Address, City, State - PIN Code</p>
+<p>Phone: +91 XXXXXXXXXX | Email: info@example.com</p>
+<p>GSTIN: 33XXXXXXXXXXXX</p>
+</div>
+
+<h2>QUOTATION</h2>
+
+<table>
+<tr>
+<td><span class="label">Quotation Number</span><b>QT/2026-27/001</b></td>
+<td><span class="label">Quotation Date</span><b>15-12-2026</b></td>
+<td><span class="label">Valid Until</span><b>30-12-2026</b></td>
+</tr>
+<tr>
+<td><span class="label">Reference Number</span>ENQ-001</td>
+<td><span class="label">Prepared By</span>Sales Team</td>
+<td><span class="label">Place of Supply</span>Tamil Nadu</td>
+</tr>
+</table>
+
+<div class="section">
+<b>QUOTATION TO</b>
+<p><b>ABC Technologies</b></p>
+<p>Customer Address, City, State - PIN Code</p>
+<p>GSTIN: 33XXXXXXXXXXXX</p>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>S.No</th>
+<th>Description</th>
+<th>HSN/SAC</th>
+<th class="num">Qty</th>
+<th class="num">Rate</th>
+<th class="num">Discount</th>
+<th class="num">Taxable</th>
+<th class="num">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Software Development</td>
+<td>998314</td>
+<td class="num">1</td>
+<td class="num">10,000.00</td>
+<td class="num">0.00</td>
+<td class="num">10,000.00</td>
+<td class="num">11,800.00</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Website Design</td>
+<td>998314</td>
+<td class="num">1</td>
+<td class="num">5,000.00</td>
+<td class="num">0.00</td>
+<td class="num">5,000.00</td>
+<td class="num">5,900.00</td>
+</tr>
+</tbody>
+</table>
+
+<table class="summary">
+<tr><td>Subtotal</td><td class="num">₹15,000.00</td></tr>
+<tr><td>Discount</td><td class="num">₹0.00</td></tr>
+<tr><td>CGST 9%</td><td class="num">₹1,350.00</td></tr>
+<tr><td>SGST 9%</td><td class="num">₹1,350.00</td></tr>
+<tr><td>IGST</td><td class="num">₹0.00</td></tr>
+<tr><td>Other Charges</td><td class="num">₹0.00</td></tr>
+<tr class="total"><td>Grand Total</td><td class="num">₹17,700.00</td></tr>
+</table>
+
+<div class="words">
+<b>Amount in Words:</b>
+<p>Rupees Seventeen Thousand Seven Hundred Only.</p>
+</div>
+
+<div class="terms">
+<b>TERMS & CONDITIONS</b>
+<p>1. This quotation is valid until the date mentioned above.</p>
+<p>2. Prices are subject to applicable GST.</p>
+<p>3. Work will commence after order confirmation.</p>
+<p>4. Payment terms as mutually agreed.</p>
+<p>5. Any additional requirements will be charged separately.</p>
+</div>
+
+<div class="section">
+<b>CUSTOMER ACCEPTANCE</b>
+<p>I/We accept the above quotation and agree to the terms and conditions.</p>
+<p style="margin-top:25px">Name: __________________________</p>
+<p>Date: ___________________________</p>
+</div>
+
+<table class="sign">
+<tr>
+<td>Customer Signature</td>
+<td style="text-align:right">
+For YOUR COMPANY NAME<br><br><br>
+<b>Authorised Signatory</b>
+</td>
+</tr>
+</table>
+
+<p class="center" style="margin-top:15px">
+Thank you for your business!
+</p>
+
+</div>
+</body>
+</html>

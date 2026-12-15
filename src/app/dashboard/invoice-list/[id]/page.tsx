@@ -13,7 +13,7 @@ export default async function InvoiceDetailsPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; error?: string; print?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const { id } = await params;
   const { profile } = await requireCompanyPageAccess("/dashboard/invoice-list");
@@ -83,6 +83,16 @@ export default async function InvoiceDetailsPage({
           <span>Billing Address</span>
           <textarea className="admin-textarea" rows={2} readOnly value={invoice.billing_address ?? ""} />
         </label>
+        <div className="admin-form-grid">
+          <label className="admin-field">
+            <span>Delivery Terms</span>
+            <textarea className="admin-textarea" rows={3} readOnly value={invoice.delivery_terms ?? ""} />
+          </label>
+          <label className="admin-field">
+            <span>Terms &amp; Conditions</span>
+            <textarea className="admin-textarea" rows={3} readOnly value={invoice.terms_conditions ?? ""} />
+          </label>
+        </div>
       </section>
       <section className="admin-panel">
         <h2>Invoice Items</h2>
@@ -135,7 +145,7 @@ export default async function InvoiceDetailsPage({
           </table>
         </div>
         <div className="admin-form-actions">
-          <PrintInvoiceButton autoPrint={query.print === "1"} />
+          <PrintInvoiceButton invoiceId={invoice.id} />
           {invoice.status === "Draft" && (
             <form action={issueInvoice}>
               <input type="hidden" name="invoice_id" value={invoice.id} />

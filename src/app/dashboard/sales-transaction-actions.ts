@@ -105,12 +105,14 @@ export async function generateInvoice(formData: FormData) {
     }
     salesOrderId = preparedOrderId;
   }
-  const { data: invoiceId, error } = await supabase.rpc("generate_invoice", {
+  const { data: invoiceId, error } = await supabase.rpc("generate_invoice_with_terms", {
     selected_sales_order_id: salesOrderId,
     selected_invoice_date: invoiceDate,
     selected_due_date: dueDate,
     selected_initial_status: initialStatus,
     selected_customer_gstin: customerGstin || null,
+    selected_delivery_terms: value(formData, "delivery_terms"),
+    selected_terms_conditions: value(formData, "terms_conditions"),
   });
   if (error) {
     console.error("SmartERP invoice generation failed", { code: error.code, message: error.message });
@@ -154,16 +156,18 @@ export async function createDirectInvoice(formData: FormData) {
     invoice_date: value(formData, "invoice_date"),
     due_date: value(formData, "due_date"),
     customer_gstin: value(formData, "customer_gstin").toUpperCase(),
+    delivery_terms: value(formData, "delivery_terms"),
+    terms_conditions: value(formData, "terms_conditions"),
     items,
   };
   const supabase = await createSupabaseServerClient();
   const { data: invoiceId, error } = quotationId
-    ? await supabase.rpc("create_direct_invoice_from_quotation", {
+    ? await supabase.rpc("create_direct_invoice_from_quotation_with_terms", {
       payload,
       selected_quotation_id: quotationId,
       selected_version_id: quotationVersionId,
     })
-    : await supabase.rpc("create_direct_invoice", { payload });
+    : await supabase.rpc("create_direct_invoice_with_terms", { payload });
   if (error) {
     console.error("SmartERP direct invoice creation failed", { code: error.code, message: error.message });
     redirect(feedbackPath(route, "error", error.message));

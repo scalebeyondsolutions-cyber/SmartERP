@@ -1,15 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import Link from "next/link";
 
-export function PrintInvoiceButton({ autoPrint = false }: { autoPrint?: boolean }) {
-  useEffect(() => {
-    if (autoPrint) window.print();
-  }, [autoPrint]);
-
+export function PrintInvoiceButton({ invoiceId }: { invoiceId: string }) {
   return (
-    <button className="secondary-button" type="button" onClick={() => window.print()}>
+    <Link className="secondary-button" href={`/dashboard/invoice-list/${invoiceId}/print?print=1`}>
       Print Invoice
-    </button>
+    </Link>
   );
 }

@@ -67,7 +67,7 @@ export default async function InvoiceListPage({
                         ? <Link className="table-action" href={`/dashboard/payment-collection?invoice_id=${invoice.id}`}>Payment</Link>
                         : <span className="table-action">Paid</span>}
                   </td>
-                  <td><Link className="table-action" href={`/dashboard/invoice-list/${invoice.id}?print=1`}>Print</Link></td>
+                  <td><Link className="table-action" href={`/dashboard/invoice-list/${invoice.id}/print?print=1`}>Print</Link></td>
                   <td><Link className="table-action" href={`/dashboard/invoice-list/${invoice.id}`}>View</Link></td>
                 </tr>
               ))}

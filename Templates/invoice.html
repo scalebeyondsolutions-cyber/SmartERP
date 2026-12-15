@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST Tax Invoice</title>
+<style>
+  :root {
+    --ink: #111827;
+    --muted: #4b5563;
+    --line: #374151;
+    --light-line: #d1d5db;
+    --accent: #1f2937;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #eef1f5;
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .toolbar {
+    max-width: 210mm;
+    margin: 0 auto 14px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .toolbar button {
+    border: 0;
+    border-radius: 5px;
+    padding: 10px 18px;
+    background: #1f2937;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .invoice {
+    width: 210mm;
+    min-height: 297mm;
+    margin: auto;
+    padding: 12mm;
+    background: #fff;
+    box-shadow: 0 3px 18px rgba(0,0,0,.12);
+  }
+  .center { text-align: center; }
+  .right { text-align: right; }
+  .muted { color: var(--muted); }
+  .company-name {
+    margin: 0 0 3px;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+  .company-meta { margin: 2px 0; }
+  .invoice-heading {
+    margin: 12px 0 8px;
+    padding: 6px 0;
+    border-top: 1.5px solid var(--line);
+    border-bottom: 1.5px solid var(--line);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+  .original-copy {
+    display: inline-block;
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .meta-table td, .party-table td {
+    border: 1px solid var(--line);
+    padding: 7px 8px;
+    vertical-align: top;
+  }
+  .meta-table .label, .small-label {
+    color: var(--muted);
+    font-size: 10px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .section-title {
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    background: #f3f4f6;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: .4px;
+  }
+  .party-table { margin-bottom: 10px; }
+  .party-table strong { font-size: 12px; }
+  .items th, .items td {
+    border: 1px solid var(--line);
+    padding: 6px 5px;
+  }
+  .items th {
+    background: #f3f4f6;
+    font-size: 10px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .items td { vertical-align: top; }
+  .items .num { text-align: right; white-space: nowrap; }
+  .items .centered { text-align: center; }
+  .items .description { min-width: 44mm; }
+  .summary-wrap {
+    display: grid;
+    grid-template-columns: 1fr 78mm;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .words, .summary {
+    border: 1px solid var(--line);
+    padding: 8px;
+  }
+  .words strong { display: block; margin-bottom: 4px; }
+  .summary table td { padding: 3px 2px; }
+  .summary .grand td {
+    border-top: 1.5px solid var(--line);
+    padding-top: 7px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .amount-words {
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .info-box {
+    border: 1px solid var(--line);
+    min-height: 82px;
+    padding: 8px;
+  }
+  .info-box h4 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  .bank-table td { padding: 2px 0; vertical-align: top; }
+  .footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .signature {
+    min-height: 76px;
+    border: 1px solid var(--line);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .signature .sign-line {
+    border-top: 1px solid var(--line);
+    padding-top: 5px;
+    text-align: right;
+    font-weight: 700;
+  }
+  .declaration {
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .no-print { }
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    body { padding: 0; background: #fff; }
+    .toolbar { display: none !important; }
+    .invoice {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0;
+      padding: 10mm;
+      box-shadow: none;
+    }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media screen and (max-width: 850px) {
+    body { padding: 8px; overflow-x: auto; }
+    .invoice { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button type="button" onclick="window.print()">Print Invoice</button>
+</div>
+
+<main class="invoice" id="invoice">
+  <header class="center">
+    <h1 class="company-name" id="companyName">YOUR COMPANY NAME</h1>
+    <div class="company-meta" id="companyAddress">Company Address, City, State – PIN Code</div>
+    <div class="company-meta">
+      <span id="companyPhone">Phone: +91 XXXXXXXXXX</span>
+      &nbsp; | &nbsp;
+      <span id="companyEmail">Email: info@example.com</span>
+    </div>
+    <div class="company-meta"><strong>GSTIN:</strong> <span id="companyGstin">33XXXXXXXXXXXX</span></div>
+    <div class="invoice-heading">TAX INVOICE</div>
+    <span class="original-copy">ORIGINAL FOR RECIPIENT</span>
+  </header>
+
+  <table class="meta-table" style="margin-top:10px">
+    <tr>
+      <td><span class="label">Invoice Number</span><strong id="invoiceNumber">INV/2026-27/001</strong></td>
+      <td><span class="label">Invoice Date</span><strong id="invoiceDate">15-12-2026</strong></td>
+      <td><span class="label">Due Date</span><strong id="dueDate">30-12-2026</strong></td>
+    </tr>
+    <tr>
+      <td><span class="label">Place of Supply</span><strong id="placeOfSupply">Tamil Nadu (33)</strong></td>
+      <td><span class="label">Reverse Charge</span><strong id="reverseCharge">No</strong></td>
+      <td><span class="label">Reference / Order No.</span><strong id="referenceNumber">REF-001</strong></td>
+    </tr>
+  </table>
+
+  <div class="section-title">Bill To / Customer Details</div>
+  <table class="party-table">
+    <tr>
+      <td style="width:60%">
+        <strong id="customerName">ABC Technologies</strong><br>
+        <span id="customerAddress">Customer Address, City, State – PIN Code</span><br>
+        <span class="small-label" style="display:inline">GSTIN:</span> <strong id="customerGstin">33XXXXXXXXXXXX</strong>
+      </td>
+      <td>
+        <span class="small-label">State</span><strong id="customerState">Tamil Nadu</strong><br><br>
+        <span class="small-label">State Code</span><strong id="customerStateCode">33</strong><br><br>
+        <span class="small-label">Contact</span><strong id="customerPhone">+91 XXXXXXXXXX</strong>
+      </td>
+    </tr>
+  </table>
+
+  <div class="section-title">Invoice Particulars</div>
+  <table class="items">
+    <thead>
+      <tr>
+        <th style="width:6%">S.No.</th>
+        <th style="width:31%">Description of Goods / Services</th>
+        <th style="width:12%">HSN / SAC</th>
+        <th style="width:8%">Qty</th>
+        <th style="width:10%">Rate (₹)</th>
+        <th style="width:10%">Discount (₹)</th>
+        <th style="width:11%">Taxable Value (₹)</th>
+        <th style="width:12%">Total (₹)</th>
+      </tr>
+    </thead>
+    <tbody id="itemRows">
+      <tr>
+        <td class="centered">1</td>
+        <td class="description">Software Development</td>
+        <td class="centered">998314</td>
+        <td class="num">1.00</td>
+        <td class="num">10,000.00</td>
+        <td class="num">0.00</td>
+        <td class="num">10,000.00</td>
+        <td class="num">11,800.00</td>
+      </tr>
+      <tr>
+        <td class="centered">2</td>
+        <td class="description">Website Design</td>
+        <td class="centered">998314</td>
+        <td class="num">1.00</td>
+        <td class="num">5,000.00</td>
+        <td class="num">0.00</td>
+        <td class="num">5,000.00</td>
+        <td class="num">5,900.00</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="summary-wrap">
+    <div class="words">
+      <strong>Amount in Words</strong>
+      <div class="amount-words" id="amountInWords">Rupees Seventeen Thousand Seven Hundred Only</div>
+      <div style="margin-top:12px"><span class="small-label">Total Items</span><strong id="totalItems">2</strong></div>
+    </div>
+    <div class="summary">
+      <table>
+        <tr><td>Subtotal</td><td class="right" id="subtotal">₹15,000.00</td></tr>
+        <tr><td>Discount</td><td class="right" id="totalDiscount">₹0.00</td></tr>
+        <tr><td>CGST</td><td class="right" id="cgst">₹1,350.00</td></tr>
+        <tr><td>SGST</td><td class="right" id="sgst">₹1,350.00</td></tr>
+        <tr><td>IGST</td><td class="right" id="igst">₹0.00</td></tr>
+        <tr><td>Other Charges</td><td class="right" id="otherCharges">₹0.00</td></tr>
+        <tr><td>Round Off</td><td class="right" id="roundOff">₹0.00</td></tr>
+        <tr class="grand"><td>Grand Total</td><td class="right" id="grandTotal">₹17,700.00</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <section class="info-box">
+      <h4>Bank Details</h4>
+      <table class="bank-table">
+        <tr><td style="width:38%">Bank Name</td><td id="bankName">Your Bank</td></tr>
+        <tr><td>Account Name</td><td id="accountName">Your Company Name</td></tr>
+        <tr><td>Account Number</td><td id="accountNumber">XXXXXXXXXXXX</td></tr>
+        <tr><td>IFSC Code</td><td id="ifscCode">XXXXXXXX</td></tr>
+        <tr><td>Branch</td><td id="bankBranch">Your Branch</td></tr>
+      </table>
+    </section>
+    <section class="info-box">
+      <h4>Delivery Terms</h4>
+      <div id="deliveryTerms"></div>
+      <h4 style="margin-top:12px">Terms &amp; Conditions</h4>
+      <div id="terms">
+        1. Payment should be made within the due date.<br>
+        2. Please mention the invoice number while making payment.<br>
+        3. Subject to applicable jurisdiction.
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">
+    <section class="signature">
+      <div><strong>Customer Acknowledgement</strong><br><span class="muted">Goods / services received in good condition.</span></div>
+      <div class="sign-line">Customer Signature</div>
+    </section>
+    <section class="signature">
+      <div class="right"><strong>For <span id="signCompanyName">YOUR COMPANY NAME</span></strong></div>
+      <div class="sign-line">Authorised Signatory</div>
+    </section>
+  </div>
+
+  <div class="declaration">
+    Declaration: We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.
+  </div>
+  <div class="center muted" style="margin-top:8px;font-size:10px">Thank you for your business.</div>
+</main>
+
+<script>
+/*
+  ERP INTEGRATION:
+  Replace the sample object below with invoice data from your backend.
+  For React, render these values from props/state instead of assigning DOM IDs.
+  Set taxMode to "intra" for CGST+SGST or "inter" for IGST.
+*/
+const invoiceData = window.__SMARTERP_INVOICE_DATA__ || {
+  company: {
+    name: "YOUR COMPANY NAME",
+    address: "Company Address, City, State – PIN Code",
+    phone: "+91 XXXXXXXXXX",
+    email: "info@example.com",
+    gstin: "33XXXXXXXXXXXX"
+  },
+  invoice: {
+    number: "INV/2026-27/001",
+    date: "15-12-2026",
+    dueDate: "30-12-2026",
+    placeOfSupply: "Tamil Nadu (33)",
+    reverseCharge: "No",
+    reference: "REF-001"
+  },
+  customer: {
+    name: "ABC Technologies",
+    address: "Customer Address, City, State – PIN Code",
+    gstin: "33XXXXXXXXXXXX",
+    state: "Tamil Nadu",
+    stateCode: "33",
+    phone: "+91 XXXXXXXXXX"
+  },
+  taxMode: "intra", // "intra" = CGST + SGST; "inter" = IGST
+  items: [
+    { description: "Software Development", hsn: "998314", qty: 1, rate: 10000, discount: 0, gstRate: 18 },
+    { description: "Website Design", hsn: "998314", qty: 1, rate: 5000, discount: 0, gstRate: 18 }
+  ],
+  otherCharges: 0,
+  roundOff: 0,
+  amountInWords: "Rupees Seventeen Thousand Seven Hundred Only",
+  bank: {
+    name: "Your Bank",
+    accountName: "Your Company Name",
+    accountNumber: "XXXXXXXXXXXX",
+    ifsc: "XXXXXXXX",
+    branch: "Your Branch"
+  },
+  terms: [
+    "1. Payment should be made within the due date.",
+    "2. Please mention the invoice number while making payment.",
+    "3. Subject to applicable jurisdiction."
+  ]
+};
+
+const money = value => "₹" + Number(value || 0).toLocaleString("en-IN", {
+  minimumFractionDigits: 2, maximumFractionDigits: 2
+});
+const setText = (id, value) => {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value ?? "";
+};
+
+function renderInvoice(data) {
+  setText("companyName", data.company.name);
+  setText("companyAddress", data.company.address);
+  setText("companyPhone", "Phone: " + data.company.phone);
+  setText("companyEmail", "Email: " + data.company.email);
+  setText("companyGstin", data.company.gstin);
+  setText("signCompanyName", data.company.name);
+
+  setText("invoiceNumber", data.invoice.number);
+  setText("invoiceDate", data.invoice.date);
+  setText("dueDate", data.invoice.dueDate);
+  setText("placeOfSupply", data.invoice.placeOfSupply);
+  setText("reverseCharge", data.invoice.reverseCharge);
+  setText("referenceNumber", data.invoice.reference);
+
+  setText("customerName", data.customer.name);
+  setText("customerAddress", data.customer.address);
+  setText("customerGstin", data.customer.gstin);
+  setText("customerState", data.customer.state);
+  setText("customerStateCode", data.customer.stateCode);
+  setText("customerPhone", data.customer.phone);
+
+  let subtotal = 0, discountTotal = 0, cgst = 0, sgst = 0, igst = 0;
+  const rows = data.items.map((item, index) => {
+    const gross = Number(item.qty) * Number(item.rate);
+    const discount = Number(item.discount || 0);
+    const taxable = gross - discount;
+    const tax = taxable * Number(item.gstRate || 0) / 100;
+    subtotal += gross;
+    discountTotal += discount;
+    if (data.taxMode === "inter") igst += tax;
+    else { cgst += tax / 2; sgst += tax / 2; }
+    return `<tr>
+      <td class="centered">${index + 1}</td>
+      <td class="description">${escapeHtml(item.description)}</td>
+      <td class="centered">${escapeHtml(item.hsn || "")}</td>
+      <td class="num">${Number(item.qty).toLocaleString("en-IN")}</td>
+      <td class="num">${Number(item.rate).toLocaleString("en-IN", {minimumFractionDigits:2})}</td>
+      <td class="num">${discount.toLocaleString("en-IN", {minimumFractionDigits:2})}</td>
+      <td class="num">${taxable.toLocaleString("en-IN", {minimumFractionDigits:2})}</td>
+      <td class="num">${(taxable + tax).toLocaleString("en-IN", {minimumFractionDigits:2})}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("itemRows").innerHTML = rows || '<tr><td colspan="8" class="centered">No items</td></tr>';
+
+  const other = Number(data.otherCharges || 0);
+  const round = Number(data.roundOff || 0);
+  const grand = subtotal - discountTotal + cgst + sgst + igst + other + round;
+  setText("subtotal", money(subtotal));
+  setText("totalDiscount", money(discountTotal));
+  setText("cgst", money(cgst));
+  setText("sgst", money(sgst));
+  setText("igst", money(igst));
+  setText("otherCharges", money(other));
+  setText("roundOff", money(round));
+  setText("grandTotal", money(grand));
+  setText("totalItems", data.items.length);
+  setText("amountInWords", data.amountInWords || "Amount in words to be generated by ERP");
+
+  setText("bankName", data.bank.name);
+  setText("accountName", data.bank.accountName);
+  setText("accountNumber", data.bank.accountNumber);
+  setText("ifscCode", data.bank.ifsc);
+  setText("bankBranch", data.bank.branch);
+  setText("deliveryTerms", data.deliveryTerms || "");
+  document.getElementById("terms").innerHTML = (data.terms || []).map(escapeHtml).join("<br>");
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[char]));
+}
+renderInvoice(invoiceData);
+</script>
+</body>
+</html>

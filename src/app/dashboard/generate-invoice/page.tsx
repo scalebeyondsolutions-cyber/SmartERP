@@ -213,6 +213,16 @@ export default async function GenerateInvoicePage({
                   </select>
                 </label>
               </div>
+              <div className="admin-form-grid">
+                <label className="admin-field">
+                  <span>Delivery Terms</span>
+                  <textarea className="admin-textarea" name="delivery_terms" rows={3} maxLength={5000} />
+                </label>
+                <label className="admin-field">
+                  <span>Terms &amp; Conditions</span>
+                  <textarea className="admin-textarea" name="terms_conditions" rows={3} maxLength={5000} />
+                </label>
+              </div>
               <div className="admin-form-actions">
                 <button className="primary-button" type="submit">Generate Invoice</button>
                 <Link className="secondary-button" href="/dashboard/invoice-list">Cancel</Link>

@@ -153,6 +153,16 @@ export function InvoiceForm({
           <input name="customer_gstin" maxLength={15} pattern="[A-Za-z0-9]{15}" />
         </label>
       </div>
+      <div className="admin-form-grid">
+        <label className="admin-field">
+          <span>Delivery Terms</span>
+          <textarea className="admin-textarea" name="delivery_terms" rows={3} maxLength={5000} />
+        </label>
+        <label className="admin-field">
+          <span>Terms &amp; Conditions</span>
+          <textarea className="admin-textarea" name="terms_conditions" rows={3} maxLength={5000} />
+        </label>
+      </div>
 
       <div className="quotation-items-heading">
         <div><h2>Invoice Items</h2><p>Enter item rates and GST. Invoice totals are validated by the server.</p></div>
