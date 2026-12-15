@@ -1324,6 +1324,48 @@ a {
   margin-bottom: 18px;
 }
 
+.sales-report-filter-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.sales-report-financial-years select[multiple] {
+  min-height: 120px;
+  padding: 8px;
+}
+
+.sales-report-financial-years small {
+  color: #728191;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.sales-report-filter-actions,
+.sales-report-export-actions,
+.sales-report-result-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sales-report-filter-actions {
+  align-self: end;
+}
+
+.sales-report-result-header {
+  justify-content: space-between;
+  margin: 0 0 14px;
+}
+
+.sales-report-result-header p {
+  margin: 0;
+  color: #536677;
+  font-size: 12px;
+}
+
 .admin-search label {
   color: #536677;
   font-size: 11px;
@@ -1599,6 +1641,17 @@ a {
 
   .admin-form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .sales-report-filter-form {
+    grid-template-columns: 1fr;
+  }
+
+  .sales-report-filter-actions,
+  .sales-report-export-actions,
+  .sales-report-result-header {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .lead-assignment-grid {
