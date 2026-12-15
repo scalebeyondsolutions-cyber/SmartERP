@@ -10,6 +10,7 @@ export function InvoicePaymentDialog({
   today,
   defaultReceivedBy,
   returnPath,
+  hideTrigger = false,
   autoOpen = false,
 }: {
   invoice: {
@@ -22,6 +23,7 @@ export function InvoicePaymentDialog({
   today: string;
   defaultReceivedBy: string;
   returnPath?: string;
+  hideTrigger?: boolean;
   autoOpen?: boolean;
 }) {
   const [open, setOpen] = useState(autoOpen);
@@ -34,9 +36,11 @@ export function InvoicePaymentDialog({
 
   return (
     <>
-      <button className="table-action" type="button" onClick={() => setOpen(true)}>
-        Payment
-      </button>
+      {!hideTrigger && (
+        <button className="table-action" type="button" onClick={() => setOpen(true)}>
+          Payment
+        </button>
+      )}
       <dialog
         ref={dialog}
         className="invoice-payment-dialog"
